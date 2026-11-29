@@ -299,7 +299,7 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 
   <!-- 홈 -->
   <section class="page" id="page-home">
-    <div class="hero"><h2 id="helloText" onclick="editSlogan()" title="눌러서 슬로건 고치기" style="cursor:pointer"></h2><div class="quote" id="quoteText" onclick="quoteShift++;renderQuote()" title="누르면 다른 말 보기"></div><p id="todayText"></p></div>
+    <div class="hero"><h2 id="helloText" onclick="editSlogan()" title="눌러서 슬로건 고치기" style="cursor:pointer"></h2><div class="quote" id="quoteText"></div><p id="todayText"></p></div>
     <div id="backupNotice"></div>
     <div class="card" id="routineCard"></div>
     <div class="card" id="bdayCard" style="display:none"></div>
@@ -560,7 +560,7 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 <script>
 /* ───────── 데이터 저장 (이 기기의 브라우저 안에 저장) ───────── */
 const KEY = 'hmsfc_app_v2';
-const APP_VERSION = '2026.11.23-260';
+const APP_VERSION = '2026.11.23-261';
 const STAGES = ['일반', '상담중', '제안', '계약', '유지관리']; // 예전 '관심' → '일반'
 // 연락 상태 (관심고객·고객 같이 씀)
 const DB_STATUS = ['미연락', '부재', '통화완료', '약속잡음', '보류', '거절'];
@@ -1674,7 +1674,10 @@ const QUOTES = [
   ['오늘 하루도 감사합니다.'],
 ];
 let quoteShift = 0;
+// 📌 고정 한마디 (사용자 요청: 날마다 바뀌지 않고 이 말로 고정)
+const FIXED_QUOTE = ['나는 무한한 능력이 있다.', '나는 5,000억원을 벌었다.', '나는 건강하고 활력이 넘친다.', '나는 빛이고 사랑이고 하늘이다.', '나는 나를 참 많이 사랑하고 있구나.', '아~ 나 되게 행복한 존재구나.'];
 function renderQuote() {
+  if (FIXED_QUOTE.length) { $('quoteText').innerHTML = `<small>✨ 오늘의 한마디</small>${FIXED_QUOTE.map(esc).join('<br>')}`; return; }
   // 날짜마다 다른 말 (2026-01-01부터 하루에 하나씩, 다 돌면 처음부터)
   const day = Math.floor((new Date(today() + 'T00:00') - new Date('2026-01-01T00:00')) / 86400000);
   const [text, who] = QUOTES[(((day + quoteShift) % QUOTES.length) + QUOTES.length) % QUOTES.length];
