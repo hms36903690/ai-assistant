@@ -600,7 +600,7 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 <script>
 /* ───────── 데이터 저장 (이 기기의 브라우저 안에 저장) ───────── */
 const KEY = 'hmsfc_app_v2';
-const APP_VERSION = '2026.12.08-271';
+const APP_VERSION = '2026.12.08-272';
 const STAGES = ['일반', '상담중', '제안', '계약', '유지관리']; // 예전 '관심' → '일반'
 // 연락 상태 (관심고객·고객 같이 씀)
 const DB_STATUS = ['미연락', '부재', '통화완료', '약속잡음', '보류', '거절'];
@@ -2185,7 +2185,7 @@ const bdayMonthText = (m, name) => { const t = bdayMonthRaw(m); return name ? t.
 function bdayLib() {
   const cm = new Date().getMonth() + 1, nm = $('bdName') ? $('bdName').value.trim() : '';
   const order = Array.from({length: 12}, (_, i) => (cm - 1 + i) % 12 + 1); // 이번 달부터
-  openSheet('🎂 생일문자 모음', `<p class="muted" style="margin-top:0">달마다 생일 문자를 미리 써 두세요. 칸을 눌러 고치면 저절로 저장돼요. 생일인 분은 삼성생명 페이지에서 확인하고, 여기서 복사하거나 바로 보내세요.</p>
+  openSheet('🎂 생일문자 모음', `<p class="muted" style="margin-top:0">달마다 생일 문자를 미리 써 두세요. 칸을 눌러 고치면 저절로 저장돼요.</p>
     <label>받는 분 이름 (적으면 문구의 {이름}에 들어가요)</label><input id="bdName" value="${esc(nm)}" placeholder="예: 김영희" style="margin-bottom:12px">
     ${order.map(m => { const edited = (db.monthly || {})['bday-' + pad(m)]; return `<div class="card" style="border:2px solid ${m === cm ? '#e7a22b' : '#111'};margin-bottom:14px">
       <div class="row" style="margin-bottom:6px"><b class="grow">${m}월 생일문자</b>${m === cm ? '<span class="tag today">이번 달</span>' : m === cm % 12 + 1 ? '<span class="tag">다음 달</span>' : ''}</div>
