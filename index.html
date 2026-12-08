@@ -34,11 +34,11 @@ button{cursor:pointer}
 .bottom-nav button.active{color:var(--ink);font-weight:800}
 @media(min-width:700px){
   .bottom-nav{display:none}
-  .sidebar{display:block;position:fixed;top:0;bottom:0;left:0;width:236px;background:var(--brand);color:#fff;padding:22px 14px}
-  .sidebar .brand{font-weight:800;font-size:17px;margin:0 6px 20px}
-  .sidebar button{display:block;width:100%;text-align:left;border:0;background:transparent;color:#cbd5e1;padding:11px 12px;border-radius:10px;margin-bottom:4px;font-size:15px}
+  .sidebar{display:block;position:fixed;top:0;bottom:0;left:0;width:184px;background:var(--brand);color:#fff;padding:18px 8px;overflow-y:auto}
+  .sidebar .brand{font-weight:800;font-size:15px;margin:0 6px 14px}
+  .sidebar button{display:block;width:100%;text-align:left;border:0;background:transparent;color:#cbd5e1;padding:8px 8px;border-radius:9px;margin-bottom:2px;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .sidebar button.active,.sidebar button:hover{background:rgba(255,255,255,.12);color:#fff;font-weight:700}
-  .main{margin-left:236px;padding:0 28px 40px;max-width:1100px}
+  .main{margin-left:184px;padding:0 20px 40px;max-width:1200px}
   .stats{grid-template-columns:repeat(4,1fr)!important}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   .formgrid{grid-template-columns:1fr 1fr!important}
@@ -160,7 +160,7 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 .week th.today{border:3px solid #f59e0b;border-bottom:0}
 .week td.today{border-left:3px solid #f59e0b;border-right:3px solid #f59e0b}
 .week tr:last-child td.today{border-bottom:3px solid #f59e0b}
-.side-link{display:block;margin-top:14px;padding:11px 12px;border-radius:10px;background:rgba(255,255,255,.08);color:#e2e8f0;text-decoration:none;font-size:15px}
+.side-link{display:block;margin-top:12px;padding:8px 8px;border-radius:9px;background:rgba(255,255,255,.08);color:#e2e8f0;text-decoration:none;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .side-link:hover{background:rgba(255,255,255,.16);color:#fff}
 .gpt-btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 @media(min-width:700px){.gpt-btn{display:none}}
@@ -637,7 +637,7 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 <script>
 /* ───────── 데이터 저장 (이 기기의 브라우저 안에 저장) ───────── */
 const KEY = 'hmsfc_app_v2';
-const APP_VERSION = '2026.12.08-320';
+const APP_VERSION = '2026.12.08-321';
 const STAGES = ['일반', '상담중', '제안', '계약', '유지관리']; // 예전 '관심' → '일반'
 // 연락 상태 (관심고객·고객 같이 씀)
 const DB_STATUS = ['미연락', '부재', '통화완료', '약속잡음', '보류', '거절'];
