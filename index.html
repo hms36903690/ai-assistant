@@ -171,11 +171,13 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 .final-goal{background:linear-gradient(135deg,#102a43,#243b53);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:12px;font-size:15px;line-height:1.5}
 .final-goal small{color:#fcd34d;font-size:13px}
 .dl-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.dl-week{font-size:13px;line-height:1.7;background:var(--soft);border-radius:10px;padding:8px 10px;margin:6px 0 4px}
+.money-line{margin-top:8px;font-size:15px}.money-line b{color:#fcd34d}
 .dl-row .nm-row{display:flex;align-items:center;gap:6px}
 .dl-row .dl-names{flex:1;min-width:0;height:26px;min-height:0;padding:2px 8px;font-size:14px;border-radius:13px;background:var(--soft)}
 .dl-row .nm{font-weight:700;font-size:14px}
 .dl-row .tg{font-size:12px;color:var(--sub)}
-.dl-row .wk{font-size:11px;color:var(--sub);white-space:nowrap}
+.dl-row .wk{font-size:11px;color:var(--sub)}
 .cnt{display:flex;align-items:center;gap:4px}
 .cnt button{width:38px;height:38px;border:1px solid var(--line);background:#fff;border-radius:10px;font-size:18px;font-weight:700}
 .cnt input{width:52px;text-align:center;padding:8px 2px;font-size:17px;font-weight:700}
@@ -498,13 +500,14 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
   <!-- 💰 월 소득 1억원 달성 (삼성생명 소득) -->
   <section class="page" id="page-money">
     <div class="toolbar"><input type="month" id="fcMonth" onchange="renderMoney()"><button class="btn" style="white-space:nowrap" onclick="fcIncomeSheet()">＋ 소득 기록</button></div>
-    <div class="final-goal">🏆 나의 최종 목표: <b>월 개인소득 1억 원 달성</b><br><small>매일 기록하고, 매주 확인하고, 꾸준히 성장하기!</small></div>
+    <div class="final-goal">🏆 나의 최종 목표: <b>월 개인소득 1억 원 달성</b><br><small>매일 기록하고, 매주 확인하고, 꾸준히 성장하기!</small><div id="moneyLine"></div></div>
     <div class="card" id="dailyLogCard"></div>
     <div class="card" id="perfCard">
       <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><h3 style="margin:0;cursor:pointer" onclick="perfBars=!perfBars;perfYear=0;renderPerf()" title="눌러서 12개월 보기">📊 계약 실적 <small id="perfToggle" class="muted" style="font-size:12px;font-weight:600">보기 ▾</small></h3><button class="btn sm" style="white-space:nowrap" onclick="editPerf()">＋ 계약 추가</button></div>
       <div id="perfHistory"></div>
     </div>
     <div class="card"><h3 style="cursor:pointer" onclick="fcBars=!fcBars;fcYear=0;renderFcHistory()">📈 소득 <small id="fcToggle" class="muted" style="font-size:12px;font-weight:600">보기 ▾</small></h3><div id="fcHistory"></div></div>
+    <div class="card" id="moneyReview"></div>
   </section>
 
   <!-- 🎬 콘텐츠 작업실 (유튜브·전자책·블로그) -->
@@ -605,7 +608,7 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 <script>
 /* ───────── 데이터 저장 (이 기기의 브라우저 안에 저장) ───────── */
 const KEY = 'hmsfc_app_v2';
-const APP_VERSION = '2026.12.08-297';
+const APP_VERSION = '2026.12.08-298';
 const STAGES = ['일반', '상담중', '제안', '계약', '유지관리']; // 예전 '관심' → '일반'
 // 연락 상태 (관심고객·고객 같이 씀)
 const DB_STATUS = ['미연락', '부재', '통화완료', '약속잡음', '보류', '거절'];
@@ -1385,11 +1388,32 @@ const DAILY_ITEMS = [ // 사용자 요청: 명상·절·스마트쏙쏙듣기·�
   ['analysis', '보장설계', '매일', 1, '건'],
   ['meet', '미팅', '매일 2건', 2, '건'],
   ['recruit', '리쿠르팅', '1명', 1, '명'],
+  ['referral', '소개', '받으면 적기', 1, '명'],
   ['sssk', '스마트쏙쏙듣기', '매일', 1, '회'],
   ['read', '독서', '매일', 1, '회'],
 ]
-const DL_NAMES = ['meet', 'recruit', 'sssk', 'read']; // 옆 얇은 칸에 적기 (dailyLog[날].names): 미팅·리쿠르팅=이름, 스마트쏙쏙=시청한 상품, 독서=책 제목
-const DL_PH = {meet: '이름', recruit: '이름', sssk: '상품', read: '책 제목'};
+const DL_NAMES = ['meet', 'recruit', 'referral', 'sssk', 'read']; // 옆 얇은 칸에 적기 (dailyLog[날].names): 미팅·리쿠르팅=이름, 스마트쏙쏙=시청한 상품, 독서=책 제목
+const DL_PH = {meet: '이름', recruit: '이름', referral: '소개받은 분', sssk: '상품', read: '책 제목'};
+const DL_SCORE = () => DAILY_ITEMS.filter(i => i[0] !== 'referral'); // 소개는 달성 개수에서 빼기 (있을 때만 적는 칸)
+// 🔥 연속 기록: 그날(오늘은 아직 안 했으면 어제)부터 거꾸로 목표를 채운 날 수
+function dlStreak(k, min) {
+  if (k === 'referral') return 0;
+  const ok = d => (Number(((db.dailyLog[d] || {}).counts || {})[k]) || 0) >= min, x = new Date(dlDate + 'T00:00');
+  if (!ok(dlDate)) { if (dlDate !== today()) return 0; x.setDate(x.getDate() - 1); }
+  let n = 0; while (ok(ymd(x)) && n < 999) { n++; x.setDate(x.getDate() - 1); } return n;
+}
+const dlWkText = (k, unit, min) => { const st = dlStreak(k, min); return dlSumText(k, unit) + (st >= 2 ? ` · 🔥 ${st}일 연속` : ''); };
+// 📅 이번 주 성적표 한 줄: 매일 하는 것은 '한 날/7일', 미팅·보장설계는 '건수/평일 목표'
+function dlWeekHtml() {
+  const wk = weekDates(dlDate), cnt = (d, k) => Number(((db.dailyLog[d] || {}).counts || {})[k]) || 0;
+  const short = {sssk: '쏙쏙'};
+  return '📅 이번 주 · ' + DAILY_ITEMS.map(([k, name, goal, min, unit]) => {
+    const nm = short[k] || name;
+    if (k === 'meet' || k === 'analysis') return `${nm} <b>${wk.reduce((t, d) => t + cnt(d, k), 0)}</b>/${min * 5}`;
+    if (k === 'recruit' || k === 'referral') return `${nm} <b>${wk.reduce((t, d) => t + cnt(d, k), 0)}</b>${unit}`;
+    return `${nm} <b>${wk.filter(d => cnt(d, k) >= min).length}</b>/7일`;
+  }).join(' · ');
+}
 let dlDate = '';
 const dlGet = d => db.dailyLog[d] || {counts: {}, premium: '', keep: [], tmrCustomer: '', tmrTodo: ''};
 function dlUpdate(fn) { const d = dlDate; const v = clone(dlGet(d)); fn(v); db.dailyLog[d] = v; projSaveSoon(); }
@@ -1409,7 +1433,7 @@ function renderDailyLog() {
   if (!dlDate) dlDate = today();
   const L = dlGet(dlDate), wk = weekDates(dlDate);
   const wsum = k => wk.reduce((n, d) => n + (Number(((db.dailyLog[d] || {}).counts || {})[k]) || 0), 0);
-  const done = DAILY_ITEMS.filter(([k, , , min]) => (Number(L.counts[k]) || 0) >= min).length;
+  const done = DL_SCORE().filter(([k, , , min]) => (Number(L.counts[k]) || 0) >= min).length;
   const keep = (L.keep && L.keep.length ? L.keep : [{}, {}, {}]);
   // 저장한 날은 잠겨서 보기만 되고, ✏️ 수정을 누르면 1·2·3번을 함께 고칠 수 있어요
   const lock = false, dis = ''; // 잠금 없이 언제든 고치고 자동 저장
@@ -1419,10 +1443,11 @@ function renderDailyLog() {
       <button class="btn sm" style="background:var(--ok);white-space:nowrap" onclick="dlSave()">💾 저장</button></div>
     ${dlDate < today() && !dlHasData(db.dailyLog[dlDate]) ? `<div class="notice" style="background:#f1f5f9;border-color:#e2e8f0;color:#475569">${dlDate.slice(5).replace('-', '/')}(${WEEK(dlDate)})에는 기록이 없어요. 지금 적어도 됩니다.</div>` : ''}
     ${lock ? '<div class="notice" style="background:#ecfdf5;border-color:#a7f3d0;color:#065f46">✅ 저장된 기록입니다. 고치려면 맨 아래 <b>✏️ 수정</b>을 누르세요.</div>' : ''}
-    <div class="muted" style="margin-bottom:6px">${dlDate === today() ? '오늘' : dlDate.slice(5).replace('-', '/') + '(' + WEEK(dlDate) + ')'} 달성 <b id="dlScore">${done}</b> / ${DAILY_ITEMS.length}개 · 아래 작은 글씨는 이번 주·이번 달 합계</div>
+    <div class="muted" style="margin-bottom:6px">${dlDate === today() ? '오늘' : dlDate.slice(5).replace('-', '/') + '(' + WEEK(dlDate) + ')'} 달성 <b id="dlScore">${done}</b> / ${DL_SCORE().length}개 · 아래 작은 글씨는 이번 주·이번 달 합계</div>
+    <div class="dl-week" id="dlWeek">${dlWeekHtml()}</div>
     <h4 style="margin:10px 0 0">${dlDate === today() ? '오늘' : `${dlDate.slice(5).replace('-', '/')}(${WEEK(dlDate)})`}의 목표와 실적</h4>
     ${DAILY_ITEMS.map(([k, name, goal, min, unit]) => { const v = Number(L.counts[k]) || 0; return `<div class="dl-row${v >= min ? ' ok' : ''}" id="dl-${k}">
-      <div style="min-width:0"><div class="nm-row"><span class="nm">${name}</span>${DL_NAMES.includes(k) ? `<input class="dl-names" list="dlNames" value="${esc((L.names || {})[k] || '')}" placeholder="${DL_PH[k]}" aria-label="${name} ${DL_PH[k]}" oninput="dlUpdate(v=>{v.names={...(v.names||{}),${k}:this.value}})">` : ''}</div><div class="tg">목표 ${goal}</div><div class="wk">${dlSumText(k, unit)}</div></div>
+      <div style="min-width:0"><div class="nm-row"><span class="nm">${name}</span>${DL_NAMES.includes(k) ? `<input class="dl-names" list="dlNames" value="${esc((L.names || {})[k] || '')}" placeholder="${DL_PH[k]}" aria-label="${name} ${DL_PH[k]}" oninput="dlUpdate(v=>{v.names={...(v.names||{}),${k}:this.value}})">` : ''}</div><div class="tg">목표 ${goal}</div><div class="wk">${dlWkText(k, unit, min)}</div></div>
       <div class="cnt"><button${dis} onclick="dlStep('${k}',-1)" aria-label="${name} 빼기">−</button>
         <input${dis} type="number" inputmode="numeric" min="0" value="${v}" oninput="dlSet('${k}',this.value)" aria-label="${name} 실적">
         <button${dis} onclick="dlStep('${k}',1)" aria-label="${name} 더하기">＋</button></div></div>`; }).join('')}
@@ -1436,10 +1461,11 @@ function dlSet(k, val) {
   const it = DAILY_ITEMS.find(x => x[0] === k), row = $('dl-' + k);
   if (row) row.classList.toggle('ok', n >= it[3]);
   const L = dlGet(dlDate);
-  $('dlScore').textContent = DAILY_ITEMS.filter(([kk, , , min]) => (Number(L.counts[kk]) || 0) >= min).length;
+  $('dlScore').textContent = DL_SCORE().filter(([kk, , , min]) => (Number(L.counts[kk]) || 0) >= min).length;
+  if ($('dlWeek')) $('dlWeek').innerHTML = dlWeekHtml();
   if (k === 'contract' && $('dlContract')) $('dlContract').textContent = n;
   const wkEl = document.querySelector(`#dl-${k} .wk`);
-  if (wkEl) wkEl.textContent = dlSumText(k, it[4]);
+  if (wkEl) wkEl.textContent = dlWkText(k, it[4], it[3]);
 }
 function dlStep(k, d) {
   const n = Math.max(0, (Number(dlGet(dlDate).counts[k]) || 0) + d);
@@ -1491,10 +1517,10 @@ function dlDelete(d) {
 function dlSavedHtml() {
   const days = Object.keys(db.dailyLog).filter(d => dlHasData(db.dailyLog[d])).sort().reverse().slice(0, 14);
   return days.map(d => { const L = db.dailyLog[d], c = L.counts || {};
-    const done = DAILY_ITEMS.filter(([k, , , min]) => (Number(c[k]) || 0) >= min).length;
+    const done = DL_SCORE().filter(([k, , , min]) => (Number(c[k]) || 0) >= min).length;
     return `<li class="task${d === dlDate ? ' sel' : ''}" style="cursor:pointer${d === dlDate ? ';background:#fef9c3' : ''}">
       <span class="tag">${d.slice(5).replace('-', '/')}(${WEEK(d)})</span>
-      <span class="txt" onclick="dlDate='${d}';renderDailyLog();document.getElementById('dailyLogCard').scrollIntoView({behavior:'smooth'})">달성 ${done}/${DAILY_ITEMS.length} · 보장설계 ${c.analysis || 0} · 미팅 ${c.meet || 0} · 리쿠르팅 ${c.recruit || 0}${(L.keep || []).filter(r => r.name).length ? ` · 챙길 고객 ${(L.keep || []).filter(r => r.name).length}명` : ''}${L.tmrCustomer || L.tmrTodo ? ' · 마무리 ✓' : ''}</span>
+      <span class="txt" onclick="dlDate='${d}';renderDailyLog();document.getElementById('dailyLogCard').scrollIntoView({behavior:'smooth'})">달성 ${done}/${DL_SCORE().length} · 보장설계 ${c.analysis || 0} · 미팅 ${c.meet || 0} · 리쿠르팅 ${c.recruit || 0}${(L.keep || []).filter(r => r.name).length ? ` · 챙길 고객 ${(L.keep || []).filter(r => r.name).length}명` : ''}${L.tmrCustomer || L.tmrTodo ? ' · 마무리 ✓' : ''}</span>
       <button class="btn danger sm" onclick="dlDelete('${d}')">삭제</button></li>`; }).join('') || '<li class="empty">아직 저장된 기록이 없어요.</li>';
 }
 function dlTomorrow() {
@@ -1515,12 +1541,24 @@ function renderMoney() {
     <div class="goal-big">${won(sum)} <span class="muted" style="font-size:14px">(${pct.toFixed(pct < 10 ? 1 : 0)}%)</span></div>
     <div class="bar" style="margin:8px 0;height:14px"><i class="${pct >= 100 ? 'done' : ''}" style="width:${Math.max(pct, sum ? 1 : 0)}%"></i></div>
     <div class="muted">${sum >= goal ? '🎉 이번 달 월 1억 달성!' : `월 1억까지 ${won(goal - sum)} 남았어요`}</div>`;
+  if ($('moneyLine')) $('moneyLine').innerHTML = `<div class="money-line">${+m.slice(5)}월 소득 <b>${shortWon(sum)}원</b> · ${sum >= goal ? '🎉 1억 달성!' : `1억까지 <b>${shortWon(goal - sum)}원</b> 남음`}</div>
+    <div class="bar" style="margin-top:6px;height:8px;background:rgba(255,255,255,.25)"><i class="${pct >= 100 ? 'done' : ''}" style="width:${Math.max(pct, sum ? 1 : 0)}%"></i></div>`;
+  renderMoneyReview(m);
   renderFcHistory();
   const list = db.fcIncome.filter(x => (x.date || '').startsWith(m)).sort((a, b) => b.date.localeCompare(a.date));
   if ($('incomeAll')) $('incomeAll').innerHTML = list.map(x => `<li class="task"><span class="tag">${x.date.slice(5).replace('-', '/')}</span>
     <span class="txt">${won(x.amount)} <span class="muted">· ${esc(x.kind || '수수료')}${x.memo ? ' · ' + esc(x.memo) : ''}</span></span>
     <button class="btn sec sm" onclick="delFcIncome('${x.id}')" aria-label="삭제">✕</button></li>`).join('') || '<li class="empty">이 달 기록이 없어요. 위의 ＋ 소득 기록을 눌러 적어 보세요.</li>';
 }
+// 📝 월말 한 줄 돌아보기: db.monthly['YYYY-MM'].revGood / revNext (적는 대로 저장)
+function renderMoneyReview(m) {
+  if (!$('moneyReview')) return;
+  const M = (db.monthly || {})[m] || {};
+  $('moneyReview').innerHTML = `<h3 style="margin:0 0 8px">📝 ${+m.slice(5)}월 돌아보기</h3>
+    <label>👍 잘한 점</label><input value="${esc(M.revGood || '')}" placeholder="한 줄로 적어요" oninput="moneyRevSave('${m}','revGood',this.value)">
+    <label style="margin-top:8px">🔧 다음 달 바꿀 점</label><input value="${esc(M.revNext || '')}" placeholder="한 줄로 적어요" oninput="moneyRevSave('${m}','revNext',this.value)">`;
+}
+function moneyRevSave(m, k, v) { db.monthly = db.monthly || {}; db.monthly[m] = {...(db.monthly[m] || {}), [k]: v}; clearTimeout(window._mrT); window._mrT = setTimeout(save, 600); }
 // 📈 소득: 이번 달 막대 1개 — '보기 ▾'를 누르면 그해 1~12월 (◀ 연도 ▶), 막대를 누르면 그 달 기록 수정
 let fcBars = false, fcYear = 0;
 function fcYearGo(n) { fcYear = (fcYear || +($('fcMonth').value || thisMonth()).slice(0, 4)) + n; renderFcHistory(); }
