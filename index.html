@@ -500,7 +500,7 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
   <!-- 💰 월 소득 1억원 달성 (삼성생명 소득) -->
   <section class="page" id="page-money">
     <div class="toolbar"><input type="month" id="fcMonth" onchange="renderMoney()"><button class="btn" style="white-space:nowrap" onclick="fcIncomeSheet()">＋ 소득 기록</button></div>
-    <div class="final-goal">🏆 나의 최종 목표: <b>월 개인소득 1억 원 달성</b><br><small>매일 기록하고, 매주 확인하고, 꾸준히 성장하기!</small><div id="moneyLine"></div></div>
+    <div class="final-goal">🏆 나의 최종 목표: <b>월 개인소득 1억 원 달성</b><br><small>매일 기록하고, 매주 확인하고, 꾸준히 성장하기!</small></div>
     <div class="card" id="dailyLogCard"></div>
     <div class="card" id="perfCard">
       <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><h3 style="margin:0;cursor:pointer" onclick="perfBars=!perfBars;perfYear=0;renderPerf()" title="눌러서 12개월 보기">📊 계약 실적 <small id="perfToggle" class="muted" style="font-size:12px;font-weight:600">보기 ▾</small></h3><button class="btn sm" style="white-space:nowrap" onclick="editPerf()">＋ 계약 추가</button></div>
@@ -608,7 +608,7 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 <script>
 /* ───────── 데이터 저장 (이 기기의 브라우저 안에 저장) ───────── */
 const KEY = 'hmsfc_app_v2';
-const APP_VERSION = '2026.12.08-299';
+const APP_VERSION = '2026.12.08-300';
 const STAGES = ['일반', '상담중', '제안', '계약', '유지관리']; // 예전 '관심' → '일반'
 // 연락 상태 (관심고객·고객 같이 씀)
 const DB_STATUS = ['미연락', '부재', '통화완료', '약속잡음', '보류', '거절'];
