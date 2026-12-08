@@ -565,7 +565,7 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 <script>
 /* ───────── 데이터 저장 (이 기기의 브라우저 안에 저장) ───────── */
 const KEY = 'hmsfc_app_v2';
-const APP_VERSION = '2026.12.08-264';
+const APP_VERSION = '2026.12.08-265';
 const STAGES = ['일반', '상담중', '제안', '계약', '유지관리']; // 예전 '관심' → '일반'
 // 연락 상태 (관심고객·고객 같이 씀)
 const DB_STATUS = ['미연락', '부재', '통화완료', '약속잡음', '보류', '거절'];
@@ -2082,19 +2082,36 @@ function bdayText(c, shift = 0) {
     .replace(/\{생일\}/g, turning >= 60 ? '생신' : '생일') + '\n\n' + (db.settings.signature || '삼성생명 FC 현미숙 드림');
 }
 const smsBodyHref = (phone, text) => smsHref(phone) + '?&body=' + encodeURIComponent(text);
+// 🎂 홈 '생일 문자' 칸: 늘 보임. 30일 안에 생일인 고객 + [다른 분께 생일 문자] (생일을 안 적은 분도 골라서 바로 만들기)
 function renderBdayCard() {
   const list = db.customers.filter(c => c.birth).map(c => ({c, d: daysToBirthday(c.birth)}))
-    .filter(x => x.d !== null && x.d <= 7).sort((a, b) => a.d - b.d);
+    .filter(x => x.d !== null && x.d <= 30).sort((a, b) => a.d - b.d);
   const el = $('bdayCard');
-  el.style.display = list.length ? '' : 'none';
-  if (!list.length) return;
-  el.innerHTML = `<h3>🎂 생일 고객 (7일 이내)</h3><ul class="list">${list.map(({c, d}) => {
+  el.style.display = '';
+  el.innerHTML = `<div class="row" style="margin-bottom:6px"><h3 class="grow" style="margin:0">🎂 생일 문자</h3><button class="btn sec sm" onclick="bdayPick()">다른 분께 보내기</button></div>
+    <ul class="list">${list.length ? list.map(({c, d}) => {
     const sent = c.bdaySent === nextBirthday(c.birth);
     const tag = sent ? '<span class="tag done">✓ 보냄</span>' : `<span class="tag bday">${d === 0 ? '오늘 생일' : d === 1 ? '내일 생일' : d + '일 후'}</span>`;
     return `<li class="item" onclick="showBday('${c.id}')"><div class="avatar">🎂</div>
       <div class="body"><div class="name">${esc(c.name)} <span class="muted">만 ${bdayAge(c)}세</span></div>
       <div class="meta">${nextBirthday(c.birth).slice(5).replace('-', '/')} · 눌러서 축하문자 보기</div></div>${tag}</li>`;
-  }).join('')}</ul>`;
+  }).join('') : '<li class="empty">30일 안에 생일인 고객이 없어요. 고객 정보에 생일을 적어 두면 여기 나와요.</li>'}</ul>`;
+}
+// 생일을 안 적은 분도: 사람 골라서 생일 문자 만들기
+function bdayPick(q = '') {
+  const all = peopleAll().filter(([k, x]) => x.phone || x.name || x.boss), ql = q.trim().toLowerCase();
+  const hit = all.filter(([k, x]) => !ql || [personName(k, x), x.boss, x.phone].join(' ').toLowerCase().includes(ql)).slice(0, 60);
+  openSheet('🎂 누구에게 생일 문자를 보낼까요?', `<input id="bdQ" placeholder="이름·연락처 검색" value="${esc(q)}" oninput="clearTimeout(window._bdT);window._bdT=setTimeout(()=>{bdayPick(this.value);setTimeout(()=>{const e=$('bdQ');e.focus();e.setSelectionRange(e.value.length,e.value.length)},0)},250)">
+    <ul class="list" style="margin-top:8px">${hit.map(([k, x]) => `<li class="item" onclick="bdayFor('${k}','${x.id}')"><div class="avatar">🎂</div><div class="body"><div class="name">${esc(k === 'ceo' ? (x.boss || x.company) : x.name)}</div><div class="meta">${esc([KIND_LB[k], x.phone].filter(Boolean).join(' · '))}</div></div></li>`).join('') || '<li class="empty">찾는 분이 없어요.</li>'}</ul>`);
+}
+function bdayFor(kind, id, shift = 0) {
+  const x = findPerson(kind, id); if (!x) return;
+  if (kind === 'c' && x.birth) return showBday(id, shift);
+  const nm = kind === 'ceo' ? (x.boss || x.company) : x.name, c = {...x, name: nm, birth: x.birth || '1990' + today().slice(4)}; // 생일을 모르면 오늘 계절 문구로 (다른 문구 돌려보기 가능)
+  openSheet(`🎂 ${nm}님 생일 문자`, `<textarea id="bdayOut" style="min-height:170px">${esc(bdayText(c, shift))}</textarea>
+    <div class="row" style="margin-top:8px"><button class="btn sec grow" onclick="bdayFor('${kind}','${id}', ${shift + 1})">🔄 다른 문구</button>
+      <button class="btn sec grow" onclick="copyText($('bdayOut').value)">📋 복사</button></div>
+    ${x.phone ? `<button class="btn" style="width:100%;margin-top:8px" onclick="location.href=smsBodyHref('${esc(x.phone)}', $('bdayOut').value)">💬 문자로 바로 보내기</button>` : '<p class="muted">연락처가 없어서 복사해서 카톡으로 보내세요.</p>'}`);
 }
 function showBday(id, shift = 0) {
   const c = db.customers.find(x => x.id === id); if (!c) return;
