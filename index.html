@@ -169,6 +169,8 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 .proj-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .proj-head input.pname{flex:1;min-width:0;font-weight:800;font-size:16px;border:0;border-bottom:1px dashed var(--line);border-radius:0;padding:4px 2px;background:transparent}
 .q2{display:grid;grid-template-columns:1fr 1fr;gap:12px;word-break:keep-all;font-size:13px;line-height:1.5}@media(max-width:480px){.q2{font-size:12px;gap:8px}.q2>div+div{padding-left:8px!important}}.q2>div+div{border-left:1px solid rgba(255,255,255,.25);padding-left:12px}
+.tb-row{display:grid;grid-template-columns:34px 1fr 1fr;gap:6px;align-items:center;margin-bottom:6px}.tb-row b{text-align:right;font-size:15px;color:var(--sub)}
+.tb-hd span{font-size:12px;color:var(--sub);padding-left:4px}.tb-cell{min-height:0;height:38px;padding:6px 8px;font-size:14px}.tb-cell.now{border:2px solid #e7a22b;background:#fff6e0}
 .final-goal{background:linear-gradient(135deg,#102a43,#243b53);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:12px;font-size:15px;line-height:1.5}
 .final-goal small{color:#fcd34d;font-size:13px}
 .dl-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -317,6 +319,7 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 <nav class="sidebar" id="sidebar">
   <div class="brand">현미숙 FC 영업비서</div>
   <button data-page="home">🏠 홈</button>
+  <button data-page="timebox">⏱️ 타임박싱</button>
   <button data-page="money">💰 월 소득 1억원 달성</button>
   <button data-page="people">👥 전체고객</button>
   <button data-page="finder">🔎 DB자동발굴</button>
@@ -481,6 +484,9 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
   </section>
 
   <!-- 주간계획 (보험 외 개인 계획) -->
+  <!-- ⏱️ 타임박싱: 머리 비우기 → 가장 중요한 3가지 → 30분 시간표 -->
+  <section class="page" id="page-timebox"><div id="tbBox"></div></section>
+
   <section class="page" id="page-weekly">
     <!-- 📅 월간계획: 달력(음력 함께) + 이달의 확언·감사 / 꼭 할 일 / 미뤄도 되는 일 / 위임 / 기타 -->
     <div class="mp-root" id="weeklyMp"></div>
@@ -594,6 +600,7 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 
 <nav class="bottom-nav" id="bottomNav">
   <button data-page="home"><span>🏠</span>홈</button>
+  <button data-page="timebox"><span>⏱️</span>타임박싱</button>
   <button data-page="people"><span>👥</span>전체고객</button>
 </nav>
 
@@ -609,13 +616,13 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 <script>
 /* ───────── 데이터 저장 (이 기기의 브라우저 안에 저장) ───────── */
 const KEY = 'hmsfc_app_v2';
-const APP_VERSION = '2026.12.08-316';
+const APP_VERSION = '2026.12.08-317';
 const STAGES = ['일반', '상담중', '제안', '계약', '유지관리']; // 예전 '관심' → '일반'
 // 연락 상태 (관심고객·고객 같이 씀)
 const DB_STATUS = ['미연락', '부재', '통화완료', '약속잡음', '보류', '거절'];
 const DB_STATUS_CLASS = {'미연락': 's-new', '부재': 's-miss', '통화완료': 's-talk', '약속잡음': 's-appt', '보류': '', '거절': 's-no'};
 const CEO_ISSUES = ['가업승계', '퇴직금 재원', '법인세 절감', '대표 보장', '임원 보장', '직원 복리후생', '가지급금 정리', '주식 가치평가'];
-const PAGES = {home: '홈', people: '전체고객', customers: '고객', dbleads: '관심고객', prospects: '가망고객', ceo: 'CEO 고객', contracted: '기계약자', cards: '삼성카드', fires: '삼성화재', goals: '목표', weekly: '월간계획', money: '월 소득 1억원 달성', studio: '콘텐츠 작업실', finder: 'DB자동발굴'};
+const PAGES = {home: '홈', timebox: '타임박싱', people: '전체고객', customers: '고객', dbleads: '관심고객', prospects: '가망고객', ceo: 'CEO 고객', contracted: '기계약자', cards: '삼성카드', fires: '삼성화재', goals: '목표', weekly: '월간계획', money: '월 소득 1억원 달성', studio: '콘텐츠 작업실', finder: 'DB자동발굴'};
 
 function defaults() {
   return {settings: {fcName: '현미숙 FC', signature: '삼성생명 FC 현미숙 드림', lastBackup: '', projGoal: 100000000, fcMonthGoal: 100000000}, customers: [], dbleads: [], prospects: [], ceos: [], contracted: [], cards: [], fires: [], notes: [], repeats: [], repeatLog: {}, goals: {}, perf: [], routines: defaultRoutines(), routineLog: {}, edu: [], tasks: [], weekly: defaultWeekly(), projects: defaultProjects(), projIncome: [], posts: [], fcIncome: [], finds: [], dailyLog: {}, monthly: {}, _sync: {del: {}, keys: {}, settingsAt: 0}};
@@ -728,7 +735,7 @@ document.querySelectorAll('[data-page]').forEach(b => b.addEventListener('click'
 window.addEventListener('hashchange', () => showPage(location.hash.slice(1)));
 
 function render(id) {
-  ({home: renderHome, people: renderPeople, customers: renderCustomers, dbleads: renderDb, prospects: renderProspects, ceo: renderCeos, contracted: renderContracted, cards: renderCards, fires: renderFires, goals: renderGoals, weekly: renderWeekly, money: renderMoney, studio: renderStudio, finder: renderFinder})[id]();
+  ({home: renderHome, timebox: renderTimebox, people: renderPeople, customers: renderCustomers, dbleads: renderDb, prospects: renderProspects, ceo: renderCeos, contracted: renderContracted, cards: renderCards, fires: renderFires, goals: renderGoals, weekly: renderWeekly, money: renderMoney, studio: renderStudio, finder: renderFinder})[id]();
 }
 function refresh() { render(location.hash.slice(1) in PAGES ? location.hash.slice(1) : 'home'); }
 
@@ -1151,7 +1158,7 @@ function mpDay(date) {
 function mpAdd(date) { const v = $('mpNew').value.trim(); if (!v) return; db.tasks.push({id: uid(), text: v, date, done: false, doneAt: ''}); save(); renderMonthly(); mpDay(date); setTimeout(() => $('mpNew') && $('mpNew').focus(), 50); }
 function mpToggle(id, date) { const k = db.tasks.find(x => x.id === id); if (!k) return; k.done = !k.done; k.doneAt = k.done ? today() : ''; save(); renderMonthly(); mpDay(date); }
 function mpDel(id, date) { db.tasks = db.tasks.filter(x => x.id !== id); save(); renderMonthly(); mpDay(date); }
-function mpMemoSave(date, v) { db.monthly = db.monthly || {}; if (v.trim()) db.monthly[date] = {...(db.monthly[date] || {}), memo: v}; else delete db.monthly[date]; clearTimeout(window._mpT); window._mpT = setTimeout(() => { save(); renderMonthly(); }, 600); }
+function mpMemoSave(date, v) { db.monthly = db.monthly || {}; const o = {...(db.monthly[date] || {})}; if (v.trim()) o.memo = v; else delete o.memo; if (Object.keys(o).length) db.monthly[date] = o; else delete db.monthly[date]; clearTimeout(window._mpT); window._mpT = setTimeout(() => { save(); renderMonthly(); }, 600); }
 
 /* ───────── 📝 주간계획 (보험 외 개인 계획표) ─────────
    줄(행)마다 색과 이름이 있고, 요일(1=월 … 6=토, 0=일)마다 칸이 있습니다. */
@@ -1280,6 +1287,38 @@ function bucketDel(y, id) {
       <button class="btn danger grow" style="padding:14px" onclick="bucketDelOk('${y}','${id}')">네, 지울게요</button></div>`);
 }
 function bucketDelOk(y, id) { clearTimeout(bucketTimer); const B = bucketData(); B[y] = B[y].filter(o => o.id !== id); save(); closeSheet(); renderBucket(true); toast('지웠어요.'); }
+/* ───────── ⏱️ 타임박싱: db.monthly[날짜].tb = {dump, top:[{t,d}×3], s:{'0600': '할 일', …}} ───────── */
+let tbDate = '';
+const TB_FROM = 6, TB_TO = 23; // 06:00 ~ 22:30
+const tbGet = d => ({dump: '', top: [{}, {}, {}], s: {}, ...(((db.monthly || {})[d] || {}).tb || {})});
+function tbSet(fn) {
+  db.monthly = db.monthly || {}; const o = {...(db.monthly[tbDate] || {})}, v = tbGet(tbDate); fn(v); o.tb = v; db.monthly[tbDate] = o;
+  clearTimeout(window._tbT); window._tbT = setTimeout(save, 600);
+}
+function tbGo(n) { const d = new Date(tbDate + 'T00:00'); d.setDate(d.getDate() + n); tbDate = ymd(d); renderTimebox(); }
+function renderTimebox() {
+  if (!tbDate) tbDate = today();
+  const T = tbGet(tbDate), dt = new Date(tbDate + 'T00:00'), now = new Date(), isToday = tbDate === today();
+  const curSlot = isToday ? pad(now.getHours()) + (now.getMinutes() < 30 ? '00' : '30') : '';
+  let rows = '';
+  for (let h = TB_FROM; h < TB_TO; h++) {
+    const cell = mm => { const k = pad(h) + mm; return `<input class="tb-cell${k === curSlot ? ' now' : ''}" value="${esc(T.s[k] || '')}" placeholder="${mm === '00' ? '' : ''}" oninput="tbSet(v=>{v.s={...v.s,'${k}':this.value}})" aria-label="${h}시 ${mm}분">`; };
+    rows += `<div class="tb-row"><b>${h}</b>${cell('00')}${cell('30')}</div>`;
+  }
+  $('tbBox').innerHTML = `
+    <div class="card"><div class="row" style="align-items:center;gap:8px"><button class="btn sec sm" onclick="tbGo(-1)" aria-label="어제">◀</button>
+      <input type="date" value="${tbDate}" style="flex:1;min-width:0" onchange="if(this.value){tbDate=this.value;renderTimebox()}">
+      <button class="btn sec sm" onclick="tbGo(1)" aria-label="내일">▶</button>${isToday ? '' : `<button class="btn sm" onclick="tbDate=today();renderTimebox()">오늘</button>`}</div>
+      <div class="muted" style="margin-top:6px;font-size:13px">${dt.getMonth() + 1}월 ${dt.getDate()}일 (${DAYS[dt.getDay()]}) · 적는 대로 자동 저장</div></div>
+    <div class="card"><h3 style="margin:0 0 8px">⭐ 오늘 가장 중요한 3가지</h3>
+      ${T.top.map((x, i) => `<div class="row" style="gap:8px;margin-bottom:8px;align-items:center"><input type="checkbox" ${x.d ? 'checked' : ''} style="width:22px;height:22px;flex:none" onchange="tbSet(v=>{v.top=v.top.map((y,j)=>j===${i}?{...y,d:this.checked}:y)})">
+        <input value="${esc(x.t || '')}" placeholder="${i + 1}." style="flex:1;min-width:0${x.d ? ';text-decoration:line-through;color:#9aa1ab' : ''}" oninput="tbSet(v=>{v.top=v.top.map((y,j)=>j===${i}?{...y,t:this.value}:y)})"></div>`).join('')}</div>
+    <div class="card"><h3 style="margin:0 0 8px">🧠 머리 비우기</h3>
+      <textarea style="min-height:110px" placeholder="떠오르는 할 일을 모두 적어요. 그중 중요한 것을 위 3가지와 아래 시간표로 옮겨요." oninput="tbSet(v=>{v.dump=this.value})">${esc(T.dump)}</textarea></div>
+    <div class="card"><h3 style="margin:0 0 8px">⏰ 시간표 <small class="muted" style="font-size:12px;font-weight:600">30분 칸</small></h3>
+      <div class="tb-row tb-hd"><b></b><span>:00</span><span>:30</span></div>${rows}</div>`;
+  if (isToday) setTimeout(() => { const n = document.querySelector('.tb-cell.now'); if (n && location.hash === '#timebox') n.scrollIntoView({block: 'center'}); }, 50);
+}
 function renderWeekly() {
   renderMonthly();
   renderMandala();
