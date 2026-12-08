@@ -603,7 +603,7 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 <script>
 /* ───────── 데이터 저장 (이 기기의 브라우저 안에 저장) ───────── */
 const KEY = 'hmsfc_app_v2';
-const APP_VERSION = '2026.12.08-286';
+const APP_VERSION = '2026.12.08-287';
 const STAGES = ['일반', '상담중', '제안', '계약', '유지관리']; // 예전 '관심' → '일반'
 // 연락 상태 (관심고객·고객 같이 씀)
 const DB_STATUS = ['미연락', '부재', '통화완료', '약속잡음', '보류', '거절'];
@@ -2202,7 +2202,7 @@ const BDAY_MORE = {
 };
 const BDAY_SIGN = () => '\n\n' + (db.settings.signature || '삼성생명 FC 현미숙 드림');
 const bdayKey = (m, i) => 'bday-' + pad(m) + (i ? '-' + (i + 1) : '');
-const bdayDefaults = m => [BDAY_MONTH[m], ...(BDAY_MORE[m] || [])];
+const bdayDefaults = m => [BDAY_MONTH[m], ...(BDAY_MORE[m] || [])].slice(0, 3); // 달마다 3개만 (사용자 요청)
 const bdayMonthRaw = (m, i = 0) => ((db.monthly || {})[bdayKey(m, i)] || {}).text ?? (bdayDefaults(m)[i] + BDAY_SIGN());
 const bdayMonthText = (m, name, i = 0) => { const t = bdayMonthRaw(m, i); return name ? t.replace(/\{이름\}/g, name) : t.replace(/^\{이름\}님,?\s*/, '').replace(/\{이름\}님/g, '고객님').replace(/\{이름\}/g, '고객'); }; // 이름이 없으면 첫 '{이름}님,'은 빼고, 문장 속 '{이름}님'은 '고객님'으로
 const bdSel = {}; // 달마다 지금 보고 있는 문구 번호
@@ -2222,7 +2222,7 @@ function bdayLib(scrollM) {
 }
 function bdayLibSave(m, i, v) { db.monthly = db.monthly || {}; db.monthly[bdayKey(m, i)] = {text: v}; clearTimeout(window._bdS); window._bdS = setTimeout(save, 600); }
 function bdayText(c, shift = 0) {
-  // 그달 '생일문자 모음'의 4가지 문구를 [다른 문구]로 돌아가며 (다 보면 계절 문구도)
+  // 그달 '생일문자 모음'의 3가지 문구를 [다른 문구]로 돌아가며 (다 보면 계절 문구도)
   const bm = c.birth ? Number(nextBirthday(c.birth).slice(5, 7)) : new Date().getMonth() + 1, nv = bdayDefaults(bm).length;
   if (shift % (nv + 1) < nv) return bdayMonthText(bm, c.name, shift % (nv + 1));
   if (!c.birth) return `${c.name}님, 생일 진심으로 축하드려요 🎂\n늘 건강하시고 행복한 일만 가득하시길 바랍니다.\n\n` + (db.settings.signature || '삼성생명 FC 현미숙 드림');
