@@ -637,7 +637,7 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 <script>
 /* ───────── 데이터 저장 (이 기기의 브라우저 안에 저장) ───────── */
 const KEY = 'hmsfc_app_v2';
-const APP_VERSION = '2026.12.08-319';
+const APP_VERSION = '2026.12.08-320';
 const STAGES = ['일반', '상담중', '제안', '계약', '유지관리']; // 예전 '관심' → '일반'
 // 연락 상태 (관심고객·고객 같이 씀)
 const DB_STATUS = ['미연락', '부재', '통화완료', '약속잡음', '보류', '거절'];
@@ -1367,10 +1367,8 @@ function renderTimebox() {
       <div class="tb-r tb-th"><span class="tm"></span><span>계획</span><span>한 일</span></div>${rows}
       <div class="tb-range">시작 <select onchange="db.settings.tbFrom=+this.value;save();renderTimebox()">${hourOpt(f, 4, 12, h => h + '시')}</select>
         끝 <select onchange="db.settings.tbTo=+this.value;save();renderTimebox()">${hourOpt(t, 17, 24, h => h === 24 ? '밤 12시' : (h > 12 ? h - 12 : h) + '시')}</select></div></div>
-    <div class="tb-two">
-      <div class="tb-card"><div class="row" style="align-items:baseline"><h3 class="grow" style="white-space:nowrap">매일 체크</h3><a href="#" class="tb-small" onclick="tbEditChecks();return false">항목 수정</a></div>
-        ${tbChecks().map(c => `<label class="tb-chk"><input type="checkbox" ${T.chk[c] ? 'checked' : ''} onchange="tbSet(v=>{v.chk={...v.chk,[${esc(JSON.stringify(c))}]:this.checked}})"> ${esc(c)}</label>`).join('')}
-        <div class="tb-hint" style="margin-top:6px">'항목 수정'에서 순서도 바꿀 수 있어요.</div></div>
+    <div>
+      <!-- 매일 체크 칸은 사용자 요청으로 뺌 (적어 둔 체크는 그대로) -->
       <div class="tb-card"><h3>메모</h3><textarea class="tb-lines" style="min-height:96px" placeholder="오늘 마음, 생각, 기억할 것" oninput="tbSet(v=>{v.memo=this.value})">${esc(T.memo)}</textarea></div>
     </div></div>`;
   tbCount();
