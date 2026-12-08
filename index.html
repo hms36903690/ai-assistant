@@ -290,8 +290,8 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 .mp-title{text-align:center;line-height:1.1}.mp-title small{display:block;color:var(--sub);font-size:15px}
 .mp-title b{font-family:Gaegu,"Nanum Pen Script",cursive;font-size:44px;font-weight:700;color:#222}
 .mp-wrap{display:grid;grid-template-columns:1fr;gap:14px}
-.mp-side{order:1}.mp-cal{order:0}
-@media(min-width:900px){.mp-wrap{grid-template-columns:300px 1fr}.mp-side{order:0}.mp-cal{order:1}}
+.mp-side{order:0}.mp-cal{order:1} /* 확언·미루어도·위임·기타 칸을 달력 위로 (사용자 요청) */
+@media(min-width:700px){.mp-side{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.mp-side .mp-box{margin-bottom:0}}
 .mp-box{border-radius:12px;margin-bottom:12px;overflow:hidden}
 .mp-box h4{margin:0;padding:9px 10px;text-align:center;font-size:15px;border-radius:10px}
 .mp-box textarea{width:100%;border:0;border-bottom:1px solid #d9dde3;background:transparent;resize:vertical;min-height:62px;font-size:14.5px;line-height:1.9;padding:6px 4px;
@@ -610,7 +610,7 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 <script>
 /* ───────── 데이터 저장 (이 기기의 브라우저 안에 저장) ───────── */
 const KEY = 'hmsfc_app_v2';
-const APP_VERSION = '2026.12.08-314';
+const APP_VERSION = '2026.12.08-315';
 const STAGES = ['일반', '상담중', '제안', '계약', '유지관리']; // 예전 '관심' → '일반'
 // 연락 상태 (관심고객·고객 같이 씀)
 const DB_STATUS = ['미연락', '부재', '통화완료', '약속잡음', '보류', '거절'];
