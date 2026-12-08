@@ -603,7 +603,7 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 <script>
 /* ───────── 데이터 저장 (이 기기의 브라우저 안에 저장) ───────── */
 const KEY = 'hmsfc_app_v2';
-const APP_VERSION = '2026.12.08-287';
+const APP_VERSION = '2026.12.08-288';
 const STAGES = ['일반', '상담중', '제안', '계약', '유지관리']; // 예전 '관심' → '일반'
 // 연락 상태 (관심고객·고객 같이 씀)
 const DB_STATUS = ['미연락', '부재', '통화완료', '약속잡음', '보류', '거절'];
@@ -1419,24 +1419,13 @@ function renderDailyLog() {
     ${dlDate < today() && !dlHasData(db.dailyLog[dlDate]) ? `<div class="notice" style="background:#f1f5f9;border-color:#e2e8f0;color:#475569">${dlDate.slice(5).replace('-', '/')}(${WEEK(dlDate)})에는 기록이 없어요. 지금 적어도 됩니다.</div>` : ''}
     ${lock ? '<div class="notice" style="background:#ecfdf5;border-color:#a7f3d0;color:#065f46">✅ 저장된 기록입니다. 고치려면 맨 아래 <b>✏️ 수정</b>을 누르세요.</div>' : ''}
     <div class="muted" style="margin-bottom:6px">${dlDate === today() ? '오늘' : dlDate.slice(5).replace('-', '/') + '(' + WEEK(dlDate) + ')'} 달성 <b id="dlScore">${done}</b> / ${DAILY_ITEMS.length}개 · 아래 작은 글씨는 이번 주·이번 달 합계</div>
-    <h4 style="margin:10px 0 0">1. ${dlDate === today() ? '오늘' : `${dlDate.slice(5).replace('-', '/')}(${WEEK(dlDate)})`}의 목표와 실적</h4>
+    <h4 style="margin:10px 0 0">${dlDate === today() ? '오늘' : `${dlDate.slice(5).replace('-', '/')}(${WEEK(dlDate)})`}의 목표와 실적</h4>
     ${DAILY_ITEMS.map(([k, name, goal, min, unit]) => { const v = Number(L.counts[k]) || 0; return `<div class="dl-row${v >= min ? ' ok' : ''}" id="dl-${k}">
       <div><div class="nm">${name}</div><div class="tg">목표 ${goal}</div><div class="wk">${dlSumText(k, unit)}</div></div>
       <div class="cnt"><button${dis} onclick="dlStep('${k}',-1)" aria-label="${name} 빼기">−</button>
         <input${dis} type="number" inputmode="numeric" min="0" value="${v}" oninput="dlSet('${k}',this.value)" aria-label="${name} 실적">
         <button${dis} onclick="dlStep('${k}',1)" aria-label="${name} 더하기">＋</button></div></div>`; }).join('')}
-    <h4 style="margin:14px 0 6px">2. 꼭 챙길 고객</h4>
-    <datalist id="dlNames">${[...db.customers, ...db.dbleads, ...db.prospects].map(c => `<option value="${esc(c.name)}">`).join('')}${db.ceos.map(c => `<option value="${esc(c.company)}">`).join('')}</datalist>
-    ${keep.map((r, i) => `<div class="keep-row">
-      <input${dis} list="dlNames" value="${esc(r.name || '')}" placeholder="고객 이름" oninput="dlKeep(${i},'name',this.value)">
-      <input${dis} value="${esc(r.todo || '')}" placeholder="다음 할 일" oninput="dlKeep(${i},'todo',this.value)">
-      <input${dis} type="date" value="${esc(r.date || '')}" title="연락 날짜" onchange="dlKeep(${i},'date',this.value)"></div>`).join('')}
-    <div class="row">${lock ? '' : `<button class="btn sec sm" onclick="dlUpdate(v=>{v.keep=(v.keep&&v.keep.length?v.keep:[{},{},{}]).concat([{}])});renderDailyLog()">＋ 고객 줄 추가</button>`}
-      <button class="btn sec sm" onclick="dlKeepToTasks()">✅ 오늘 할 일로 보내기</button></div>
-    <h4 style="margin:14px 0 6px">3. 오늘 마무리</h4>
-    <div class="muted" style="margin-bottom:6px">오늘 계약: <b id="dlContract">${Number(L.counts.contract) || 0}</b>건</div>
-    <label>내일 우선 연락할 고객</label><input${dis} list="dlNames" value="${esc(L.tmrCustomer)}" placeholder="고객 이름" oninput="dlUpdate(v=>{v.tmrCustomer=this.value})">
-    <label style="margin-top:8px">내일 할 일 한 가지</label><input${dis} value="${esc(L.tmrTodo)}" placeholder="내일 꼭 할 한 가지" oninput="dlUpdate(v=>{v.tmrTodo=this.value})">
+    <!-- 2. 꼭 챙길 고객 · 3. 오늘 마무리: 복잡해서 화면에서 뺌 (저장된 내용은 그대로) -->
     <div class="muted" style="margin-top:8px;font-size:12px">적는 대로 자동 저장됩니다.</div>`;
 }
 function dlSet(k, val) {
@@ -1446,7 +1435,7 @@ function dlSet(k, val) {
   if (row) row.classList.toggle('ok', n >= it[3]);
   const L = dlGet(dlDate);
   $('dlScore').textContent = DAILY_ITEMS.filter(([kk, , , min]) => (Number(L.counts[kk]) || 0) >= min).length;
-  if (k === 'contract') $('dlContract').textContent = n;
+  if (k === 'contract' && $('dlContract')) $('dlContract').textContent = n;
   const wkEl = document.querySelector(`#dl-${k} .wk`);
   if (wkEl) wkEl.textContent = dlSumText(k, it[4]);
 }
