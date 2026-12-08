@@ -608,7 +608,7 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 <script>
 /* ───────── 데이터 저장 (이 기기의 브라우저 안에 저장) ───────── */
 const KEY = 'hmsfc_app_v2';
-const APP_VERSION = '2026.12.08-302';
+const APP_VERSION = '2026.12.08-303';
 const STAGES = ['일반', '상담중', '제안', '계약', '유지관리']; // 예전 '관심' → '일반'
 // 연락 상태 (관심고객·고객 같이 씀)
 const DB_STATUS = ['미연락', '부재', '통화완료', '약속잡음', '보류', '거절'];
@@ -1386,7 +1386,7 @@ const DAILY_ITEMS = [ // 사용자 요청: 명상·절·스마트쏙쏙듣기·�
   ['meditate', '명상', '매일', 1, '회'],
   ['bow', '절', '매일', 1, '회'],
   ['analysis', '보장설계', '매일', 1, '건'],
-  ['spring', '스프링노트', '매일', 1, '회'],
+  ['spring', '스프링노트', '할 때 적기', 1, '회'],
   ['meet', '미팅', '매일 2건', 2, '건'],
   ['recruit', '리쿠르팅', '1명', 1, '명'],
   ['referral', '소개', '받으면 적기', 1, '명'],
@@ -1395,10 +1395,10 @@ const DAILY_ITEMS = [ // 사용자 요청: 명상·절·스마트쏙쏙듣기·�
 ]
 const DL_NAMES = ['meet', 'recruit', 'referral', 'sssk', 'read']; // 옆 얇은 칸에 적기 (dailyLog[날].names): 미팅·리쿠르팅=이름, 스마트쏙쏙=시청한 상품, 독서=책 제목
 const DL_PH = {meet: '이름', recruit: '이름', referral: '소개받은 분', sssk: '상품', read: '책 제목'};
-const DL_SCORE = () => DAILY_ITEMS.filter(i => i[0] !== 'referral'); // 소개는 달성 개수에서 빼기 (있을 때만 적는 칸)
+const DL_SCORE = () => DAILY_ITEMS.filter(i => !['referral', 'spring'].includes(i[0])); // 소개는 달성 개수에서 빼기 (있을 때만 적는 칸)
 // 🔥 연속 기록: 그날(오늘은 아직 안 했으면 어제)부터 거꾸로 목표를 채운 날 수
 function dlStreak(k, min) {
-  if (k === 'referral') return 0;
+  if (k === 'referral' || k === 'spring') return 0;
   const ok = d => (Number(((db.dailyLog[d] || {}).counts || {})[k]) || 0) >= min, x = new Date(dlDate + 'T00:00');
   if (!ok(dlDate)) { if (dlDate !== today()) return 0; x.setDate(x.getDate() - 1); }
   let n = 0; while (ok(ymd(x)) && n < 999) { n++; x.setDate(x.getDate() - 1); } return n;
@@ -1413,7 +1413,7 @@ function dlWeekHtml() {
   return `📅 ${mo}월 한 달 · ` + DAILY_ITEMS.map(([k, name, goal, min, unit]) => {
     const nm = short[k] || name;
     if (k === 'meet' || k === 'analysis') return `${nm} <b>${days.reduce((t, d) => t + cnt(d, k), 0)}</b>/${min * work}`;
-    if (k === 'recruit' || k === 'referral') return `${nm} <b>${days.reduce((t, d) => t + cnt(d, k), 0)}</b>${unit}`;
+    if (k === 'recruit' || k === 'referral' || k === 'spring') return `${nm} <b>${days.reduce((t, d) => t + cnt(d, k), 0)}</b>${unit}`;
     return `${nm} <b>${days.filter(d => cnt(d, k) >= min).length}</b>/${last}일`;
   }).join(' · ');
 }
