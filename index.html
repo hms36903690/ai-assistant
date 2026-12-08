@@ -331,6 +331,7 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
     <div class="card" id="routineCard"></div>
     <div class="card" id="bdayCard" style="display:none"></div>
     <div id="homeCardBox" style="display:none"></div>
+    <div class="card"><div class="row" style="margin-bottom:10px;gap:10px"><h3 style="margin:0;white-space:nowrap" id="homeGoalTitle">이번 달 목표</h3><input type="month" id="homeGoalMonth" aria-label="목표 달" style="width:auto;padding:6px 8px;font-size:14px" onchange="renderHomeGoals()"></div><div id="homeGoals"></div></div>
     <div class="card" style="padding:14px 10px"><div class="mp-root" id="homeMp"></div></div>
     <div class="card" style="display:none">
       <div class="row" style="margin-bottom:10px;gap:10px"><h3 style="margin:0;white-space:nowrap">오늘 할 일</h3><input type="date" id="taskDate" aria-label="할 일 날짜" style="width:auto;padding:6px 8px;font-size:14px"></div>
@@ -350,7 +351,6 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
     </div>
     <div class="grid2">
       <div class="card" style="grid-column:1/-1;display:none"><h3>⭐ 중요고객</h3><ul class="list" id="starList"></ul></div>
-      <div class="card" style="grid-column:1/-1"><div class="row" style="margin-bottom:10px;gap:10px"><h3 style="margin:0;white-space:nowrap" id="homeGoalTitle">이번 달 목표</h3><input type="month" id="homeGoalMonth" aria-label="목표 달" style="width:auto;padding:6px 8px;font-size:14px" onchange="renderHomeGoals()"></div><div id="homeGoals"></div></div>
       <div class="card" style="grid-column:1/-1;display:none" id="eduCard"></div>
     </div>
     <div class="card"><div class="row" style="margin-bottom:6px"><h3 class="grow" style="margin:0">🗒️ 메모장</h3><span class="muted" id="memoSaved" style="font-size:12px"></span>
@@ -596,7 +596,7 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 <script>
 /* ───────── 데이터 저장 (이 기기의 브라우저 안에 저장) ───────── */
 const KEY = 'hmsfc_app_v2';
-const APP_VERSION = '2026.12.08-280';
+const APP_VERSION = '2026.12.08-281';
 const STAGES = ['일반', '상담중', '제안', '계약', '유지관리']; // 예전 '관심' → '일반'
 // 연락 상태 (관심고객·고객 같이 씀)
 const DB_STATUS = ['미연락', '부재', '통화완료', '약속잡음', '보류', '거절'];
