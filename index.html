@@ -610,7 +610,7 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 <script>
 /* ───────── 데이터 저장 (이 기기의 브라우저 안에 저장) ───────── */
 const KEY = 'hmsfc_app_v2';
-const APP_VERSION = '2026.12.08-313';
+const APP_VERSION = '2026.12.08-314';
 const STAGES = ['일반', '상담중', '제안', '계약', '유지관리']; // 예전 '관심' → '일반'
 // 연락 상태 (관심고객·고객 같이 씀)
 const DB_STATUS = ['미연락', '부재', '통화완료', '약속잡음', '보류', '거절'];
@@ -1896,6 +1896,7 @@ function monthStats(m) {
     consult: people.reduce((n, p) => n + (p.logs || []).filter(l => inM(l.date)).length, 0),
     contract: perf.length,
     premium: perf.reduce((n, p) => n + (Number(p.premium) || 0), 0),
+    hwan: +perf.reduce((n, p) => n + (parseFloat(p.hwan) || 0), 0).toFixed(1), // 환산 (만원)
   };
 }
 // 🗒️ 홈 메모장: 적는 대로 자동 저장 (휴대폰·태블릿 동기화)
@@ -4101,28 +4102,27 @@ function goalTiles(m) {
       <div class="gt-left">${left ? `${fmt(left)} 남음 · ${pct}%` : '🎉 달성!'}</div></div>`;
   }).join('')}</div>`;
 }
+// 홈 목표 줄: 계약·환산 우선 (사용자 요청)
+const HOME_GOALS = [{k: 'contract', label: '계약', unit: '건'}, {k: 'hwan', label: '환산', unit: '만원'}];
+const goalHwan = g => Number(g.hwan) || Number((g.plan || {}).hwan) || 0; // 예전 상품 목표의 환산도 이어 쓰기
 function renderHomeGoals() { // 심플: 목표 한 줄씩 (현재 / 목표 + 얇은 막대)만
   if (!$('homeGoalMonth').value) $('homeGoalMonth').value = thisMonth();
   const m = $('homeGoalMonth').value, g = db.goals[m] || {}, st = monthStats(m);
   $('homeGoalTitle').textContent = '🎯 이번 달 목표';
-  const rows = GOAL_FIELDS.filter(f => Number(g[f.k]) > 0);
+  const rows = HOME_GOALS.map(f => ({...f, goal: f.k === 'hwan' ? goalHwan(g) : Number(g[f.k]) || 0})).filter(f => f.goal > 0);
   $('homeGoals').innerHTML = rows.length ? rows.map(f => {
-    const goal = Number(g[f.k]) * (f.k === 'consult' ? 20 : 1), cur = st[f.k], pct = Math.min(100, Math.round(cur / goal * 100));
-    const v = x => f.k === 'premium' ? shortWon(x) + '원' : x + f.unit;
-    return `<div style="margin:6px 0 10px"><div class="row" style="font-size:16px"><span class="grow">${f.label}</span><span><b>${f.k === 'premium' ? shortWon(cur) : cur}</b> / ${v(goal)}</span></div><div class="bar" style="margin-top:4px"><i class="${pct >= 100 ? 'done' : ''}" style="width:${pct}%"></i></div></div>`;
-  }).join('') : `<div class="empty" style="cursor:pointer" onclick="goalEdit('${m}')">✏️ 눌러서 이번 달 목표를 적어 보세요</div>`;
+    const cur = st[f.k], pct = Math.min(100, Math.round(cur / f.goal * 100));
+    return `<div style="margin:6px 0 10px"><div class="row" style="font-size:16px"><span class="grow">${f.label}${pct >= 100 ? ' ✅' : ''}</span><span><b>${cur}</b> / ${f.goal}${f.unit}</span></div><div class="bar" style="margin-top:4px"><i class="${pct >= 100 ? 'done' : ''}" style="width:${pct}%"></i></div></div>`;
+  }).join('') + '<div class="muted" style="font-size:12px">계약·환산은 📊 계약 실적에 넣은 계약으로 저절로 세요</div>' : `<div class="empty" style="cursor:pointer" onclick="goalEdit('${m}')">✏️ 눌러서 이번 달 계약·환산 목표를 적어 보세요</div>`;
 }
-// ✏️ 목표 고치기 창: 숫자 4칸, 적는 대로 자동 저장 (보험료는 만원 단위로 쉽게)
+// ✏️ 목표 고치기 창: 계약·환산 2칸, 적는 대로 자동 저장 (다른 목표 숫자는 그대로 둠)
 function goalEdit(m) {
-  const g = db.goals[m] || {}, pm = prevGoalMonth(m), has = GOAL_FIELDS.some(f => Number(g[f.k]) > 0);
-  const row = (k, label, unit, v, ph) => `<label class="ge-row"><span>${label}</span><input id="ge_${k}" inputmode="numeric" value="${v || ''}" placeholder="${ph}" oninput="goalEditSave('${m}')"><em>${unit}</em></label>`;
+  const g = db.goals[m] || {}, pm = prevGoalMonth(m) || Object.keys(db.goals).filter(k => k < m && goalHwan(db.goals[k])).sort().pop(), has = Number(g.contract) > 0 || goalHwan(g) > 0;
+  const row = (k, label, unit, v, ph) => `<label class="ge-row"><span>${label}</span><input id="ge_${k}" inputmode="decimal" value="${v || ''}" placeholder="${ph}" oninput="goalEditSave('${m}')"><em>${unit}</em></label>`;
   openSheet(`🎯 ${+m.slice(5)}월 목표 고치기`, `
-    ${!has && pm ? `<button class="btn sec" style="width:100%;margin-bottom:12px" onclick="goalEditPrev('${m}','${pm}')">📋 ${+m.slice(5) === +pm.slice(5) ? '' : +pm.slice(5) + '월 '}목표 그대로 가져오기</button>` : ''}
-    ${row('newCust', '신규 고객', '명', g.newCust, '예: 10')}
-    ${row('consult', '미팅 (하루)', '건', g.consult, '예: 2')}
-    <div class="muted" style="font-size:12px;margin:-4px 0 8px 4px">한 달 목표 = 하루 × 20일</div>
+    ${!has && pm ? `<button class="btn sec" style="width:100%;margin-bottom:12px" onclick="goalEditPrev('${m}','${pm}')">📋 ${+pm.slice(5)}월 목표 그대로 가져오기</button>` : ''}
     ${row('contract', '계약', '건', g.contract, '예: 5')}
-    ${row('premium', '월 보험료 합계', '만원', g.premium ? +(Number(g.premium) / 10000).toFixed(1) : '', '예: 100')}
+    ${row('hwan', '환산', '만원', goalHwan(g) || '', '예: 50')}
     <div class="muted" style="font-size:13px;margin:10px 0">적는 대로 바로 저장돼요. 칸을 비우면 그 목표는 안 보여요.</div>
     <button class="btn" style="width:100%" onclick="closeSheet()">완료</button>`);
 }
@@ -4130,13 +4130,12 @@ let geTimer = null;
 function goalEditSave(m) {
   const num = k => String(parseFloat(($('ge_' + k).value || '').replace(/,/g, '')) || '');
   const g = db.goals[m] || (db.goals[m] = {});
-  ['newCust', 'consult', 'contract'].forEach(k => { g[k] = num(k); });
-  const p = parseFloat(($('ge_premium').value || '').replace(/,/g, '')); g.premium = p ? Math.round(p * 10000) : '';
+  g.contract = num('contract'); g.hwan = num('hwan'); if (g.plan && !g.hwan) g.plan.hwan = '';
   clearTimeout(geTimer); geTimer = setTimeout(() => { save(); renderHomeGoals(); toast('목표 저장됨'); }, 600);
 }
 function goalEditPrev(m, pm) {
   const src = db.goals[pm] || {}, g = db.goals[m] || (db.goals[m] = {});
-  GOAL_FIELDS.forEach(f => { g[f.k] = src[f.k] || ''; }); save(); renderHomeGoals(); goalEdit(m); toast(`${+pm.slice(5)}월 목표를 가져왔어요`);
+  GOAL_FIELDS.forEach(f => { g[f.k] = src[f.k] || ''; }); g.hwan = String(goalHwan(src) || ''); save(); renderHomeGoals(); goalEdit(m); toast(`${+pm.slice(5)}월 목표를 가져왔어요`);
 }
 // 홈에 보이는 목표 요약 (목표 설정 칸 내용)
 function planSummary(m) {
@@ -4248,6 +4247,7 @@ const PERF_FIELDS = [
   {k: 'name', label: '고객명 *'},
   {k: 'product', label: '상품명'},
   {k: 'premium', label: '월 보험료 (원)', type: 'money', ph: '예: 150,000'},
+  {k: 'hwan', label: '환산 (만원)', type: 'number', ph: '예: 30'},
   {k: 'type', label: '구분', type: 'select', options: ['신계약', '추가계약', '법인계약'], def: '신계약'},
   {k: 'memo', label: '메모', full: true},
 ];
@@ -4272,11 +4272,11 @@ function renderPerf() {
 }
 function perfMonthList(m) {
   const s = monthStats(m), list = db.perf.filter(p => (p.date || '').startsWith(m)).sort((a, b) => b.date.localeCompare(a.date));
-  openSheet(`📊 ${m.slice(0, 4)}년 ${+m.slice(5)}월 계약 실적`, `<div class="card"><div class="goal-big" style="font-size:22px;margin-bottom:6px">${s.contract}건 · ${won(s.premium)}</div>
+  openSheet(`📊 ${m.slice(0, 4)}년 ${+m.slice(5)}월 계약 실적`, `<div class="card"><div class="goal-big" style="font-size:22px;margin-bottom:6px">${s.contract}건 · ${won(s.premium)}${s.hwan ? ` · 환산 ${s.hwan}만` : ''}</div>
     <ul class="list">${list.length ? list.map(p => `
     <li class="item" onclick="editPerf('${p.id}')">
       <div class="body"><div class="name">${esc(p.name)} <span class="muted">${esc(p.product || '')}</span></div>
-      <div class="meta">${esc(p.date)} · ${esc(p.type)}</div></div><b>${won(p.premium)}</b></li>`).join('')
+      <div class="meta">${esc(p.date)} · ${esc(p.type)}${p.hwan ? ` · 환산 ${esc(p.hwan)}만` : ''}</div></div><b>${won(p.premium)}</b></li>`).join('')
     : '<li class="empty">이 달 계약이 없어요.</li>'}</ul><div class="muted" style="font-size:12px;margin-top:6px">계약을 누르면 수정·삭제할 수 있어요</div></div>
     <button class="btn sec" style="width:100%" onclick="editPerf()">＋ 계약 추가</button>`);
 }
