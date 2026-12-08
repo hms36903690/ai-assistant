@@ -171,7 +171,8 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 .final-goal{background:linear-gradient(135deg,#102a43,#243b53);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:12px;font-size:15px;line-height:1.5}
 .final-goal small{color:#fcd34d;font-size:13px}
 .dl-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
-.dl-row .dl-names{grid-column:1/-1;font-size:15px;padding:8px 10px}
+.dl-row .nm-row{display:flex;align-items:center;gap:6px}
+.dl-row .dl-names{flex:1;min-width:0;height:26px;min-height:0;padding:2px 8px;font-size:14px;border-radius:13px;background:var(--soft)}
 .dl-row .nm{font-weight:700;font-size:14px}
 .dl-row .tg{font-size:12px;color:var(--sub)}
 .dl-row .wk{font-size:11px;color:var(--sub);white-space:nowrap}
@@ -604,7 +605,7 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 <script>
 /* ───────── 데이터 저장 (이 기기의 브라우저 안에 저장) ───────── */
 const KEY = 'hmsfc_app_v2';
-const APP_VERSION = '2026.12.08-292';
+const APP_VERSION = '2026.12.08-293';
 const STAGES = ['일반', '상담중', '제안', '계약', '유지관리']; // 예전 '관심' → '일반'
 // 연락 상태 (관심고객·고객 같이 씀)
 const DB_STATUS = ['미연락', '부재', '통화완료', '약속잡음', '보류', '거절'];
@@ -1419,11 +1420,10 @@ function renderDailyLog() {
     <div class="muted" style="margin-bottom:6px">${dlDate === today() ? '오늘' : dlDate.slice(5).replace('-', '/') + '(' + WEEK(dlDate) + ')'} 달성 <b id="dlScore">${done}</b> / ${DAILY_ITEMS.length}개 · 아래 작은 글씨는 이번 주·이번 달 합계</div>
     <h4 style="margin:10px 0 0">${dlDate === today() ? '오늘' : `${dlDate.slice(5).replace('-', '/')}(${WEEK(dlDate)})`}의 목표와 실적</h4>
     ${DAILY_ITEMS.map(([k, name, goal, min, unit]) => { const v = Number(L.counts[k]) || 0; return `<div class="dl-row${v >= min ? ' ok' : ''}" id="dl-${k}">
-      <div><div class="nm">${name}</div><div class="tg">목표 ${goal}</div><div class="wk">${dlSumText(k, unit)}</div></div>
+      <div style="min-width:0"><div class="nm-row"><span class="nm">${name}</span>${DL_NAMES.includes(k) ? `<input class="dl-names" list="dlNames" value="${esc((L.names || {})[k] || '')}" placeholder="이름" aria-label="${name} 이름" oninput="dlUpdate(v=>{v.names={...(v.names||{}),${k}:this.value}})">` : ''}</div><div class="tg">목표 ${goal}</div><div class="wk">${dlSumText(k, unit)}</div></div>
       <div class="cnt"><button${dis} onclick="dlStep('${k}',-1)" aria-label="${name} 빼기">−</button>
         <input${dis} type="number" inputmode="numeric" min="0" value="${v}" oninput="dlSet('${k}',this.value)" aria-label="${name} 실적">
-        <button${dis} onclick="dlStep('${k}',1)" aria-label="${name} 더하기">＋</button></div>
-      ${DL_NAMES.includes(k) ? `<input class="dl-names" list="dlNames" value="${esc((L.names || {})[k] || '')}" placeholder="${name}한 분 이름 (여러 명은 쉼표로)" oninput="dlUpdate(v=>{v.names={...(v.names||{}),${k}:this.value}})">` : ''}</div>`; }).join('')}
+        <button${dis} onclick="dlStep('${k}',1)" aria-label="${name} 더하기">＋</button></div></div>`; }).join('')}
     <datalist id="dlNames">${[...db.customers, ...db.dbleads, ...db.prospects].map(c => `<option value="${esc(c.name)}">`).join('')}${db.ceos.map(c => `<option value="${esc(c.company)}">`).join('')}</datalist>
     <!-- 2. 꼭 챙길 고객 · 3. 오늘 마무리: 복잡해서 화면에서 뺌 (저장된 내용은 그대로) -->
     <div class="muted" style="margin-top:8px;font-size:12px">적는 대로 자동 저장됩니다.</div>`;
