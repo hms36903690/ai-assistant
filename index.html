@@ -610,7 +610,7 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 <script>
 /* ───────── 데이터 저장 (이 기기의 브라우저 안에 저장) ───────── */
 const KEY = 'hmsfc_app_v2';
-const APP_VERSION = '2026.12.08-310';
+const APP_VERSION = '2026.12.08-311';
 const STAGES = ['일반', '상담중', '제안', '계약', '유지관리']; // 예전 '관심' → '일반'
 // 연락 상태 (관심고객·고객 같이 씀)
 const DB_STATUS = ['미연락', '부재', '통화완료', '약속잡음', '보류', '거절'];
@@ -1562,7 +1562,7 @@ const RECRUIT_GOAL = 13;
 function renderRecruitGoal() {
   if (!$('recruitGoal')) return;
   const n = Number(db.settings.recruitDone) || 0, pct = Math.min(100, n / RECRUIT_GOAL * 100);
-  $('recruitGoal').innerHTML = `<div class="row" style="align-items:center;gap:8px"><b class="grow" style="font-size:15px">🎯 2027년 리쿠르팅 <span style="font-size:18px">${n}</span> / ${RECRUIT_GOAL}명</b>
+  $('recruitGoal').innerHTML = `<div class="row" style="align-items:center;gap:8px"><b class="grow" style="font-size:15px">👑 팀장 목표 · 2027년 리쿠르팅 <span style="font-size:18px">${n}</span> / ${RECRUIT_GOAL}명</b>
     <button class="btn sec sm" onclick="recruitStep(-1)" aria-label="리쿠르팅 빼기">−</button><button class="btn sec sm" onclick="recruitStep(1)" aria-label="리쿠르팅 더하기">＋</button></div>
     <div class="bar" style="margin-top:8px"><i class="${n >= RECRUIT_GOAL ? 'done' : ''}" style="width:${pct}%"></i></div>`;
 }
