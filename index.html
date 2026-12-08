@@ -268,6 +268,36 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#102a43;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&display=swap&text=0123456789%EC%9B%94" rel="stylesheet">
+<style>
+/* 📅 월간계획 (달력 + 이달의 확언·할 일 칸) */
+.mp-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px}
+.mp-head button{border:0;background:transparent;font-size:26px;color:var(--sub);padding:6px 14px;cursor:pointer}
+.mp-title{text-align:center;line-height:1.1}.mp-title small{display:block;color:var(--sub);font-size:15px}
+.mp-title b{font-family:Gaegu,"Nanum Pen Script",cursive;font-size:44px;font-weight:700;color:#222}
+.mp-wrap{display:grid;grid-template-columns:1fr;gap:14px}
+.mp-side{order:1}.mp-cal{order:0}
+@media(min-width:900px){.mp-wrap{grid-template-columns:300px 1fr}.mp-side{order:0}.mp-cal{order:1}}
+.mp-box{border-radius:12px;margin-bottom:12px;overflow:hidden}
+.mp-box h4{margin:0;padding:9px 10px;text-align:center;font-size:15px;border-radius:10px}
+.mp-box textarea{width:100%;border:0;border-bottom:1px solid #d9dde3;background:transparent;resize:vertical;min-height:62px;font-size:14.5px;line-height:1.9;padding:6px 4px;
+  background-image:repeating-linear-gradient(transparent,transparent 26.5px,#e2e5ea 26.5px,#e2e5ea 27.5px);background-attachment:local}
+.mp-aff{background:#c9def4;padding:10px}.mp-aff textarea{min-height:120px;background-image:repeating-linear-gradient(transparent,transparent 26.5px,#a9c4e2 26.5px,#a9c4e2 27.5px);border-bottom:0}
+.mp-grid{display:grid;grid-template-columns:repeat(7,1fr);border-top:2px solid #333;border-left:1px solid #d5d0c8;background:#fff}
+.mp-grid .dow{text-align:center;font-weight:700;font-size:14px;padding:7px 0;border-right:1px solid #d5d0c8;border-bottom:1px solid #444}
+.mp-grid .sun{color:#c0392b}.mp-grid .sat{color:#2e6bb7}
+.mp-day{min-height:96px;border-right:1px solid #d5d0c8;border-bottom:1px solid #d5d0c8;padding:5px;cursor:pointer;min-width:0;overflow:hidden}
+.mp-day.empty{cursor:default;background:#fff}
+.mp-day .mp-top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px dashed #cfcac2;padding-bottom:3px;margin-bottom:3px;gap:2px}
+.mp-day .num{display:inline-block;min-width:24px;height:24px;line-height:22px;text-align:center;border:1.5px solid #333;border-radius:4px;font-weight:700;font-size:14px}
+.mp-day.sun .num{color:#c0392b;border-color:#c0392b}.mp-day.sat .num{color:#2e6bb7;border-color:#2e6bb7}
+.mp-day.today .num{outline:2px solid #e7a22b;outline-offset:1px;background:#fff6e0}
+.mp-day .lun{font-size:11.5px;color:#8a8f98;white-space:nowrap}.mp-day .lun.b{color:#222;font-weight:800}
+.mp-day .it{font-size:12px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp-day .it.done{text-decoration:line-through;color:#9aa1ab}
+@media(max-width:600px){.mp-day{min-height:74px;padding:3px}.mp-day .num{min-width:20px;height:20px;line-height:18px;font-size:12px}.mp-day .lun{font-size:9.5px}.mp-day .it{font-size:10.5px}.mp-day .mp-top{flex-direction:column;gap:0}}
+</style>
 </head>
 <body>
 <div class="splash" id="splash" onclick="hideSplash()"><div class="logo">HMS</div><div class="bar"></div><div class="sub">현미숙 FC 영업비서</div></div>
@@ -283,7 +313,7 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
   <button data-page="cards">💳 삼성카드</button>
   <button data-page="fires">🔥 삼성화재</button>
   <button data-page="money">💰 월 소득 1억원 달성</button>
-  <button data-page="weekly">📝 주간계획</button>
+  <button data-page="weekly">📅 월간계획</button>
   <button onclick="openMore()">☰ 더보기</button>
   <a class="side-link" href="https://www.samsunglife.com/individual/products/disclosure/sales/PDO-PRPRI010110M" target="_blank" rel="noopener">📄 삼성생명 전체상품목록 ↗</a>
   <a class="side-link" style="margin-top:8px" href="https://chatgpt.com/" target="_blank" rel="noopener" onclick="return openGPT(event)">🤖 ChatGPT ↗</a>
@@ -442,7 +472,15 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 
   <!-- 주간계획 (보험 외 개인 계획) -->
   <section class="page" id="page-weekly">
-    <p class="muted" style="margin:0 2px 10px">칸을 눌러 바로 쓰고 고치세요. 자동으로 저장됩니다. 오늘 요일은 노란색으로 표시됩니다.</p>
+    <!-- 📅 월간계획: 달력(음력 함께) + 이달의 확언·감사 / 꼭 할 일 / 미뤄도 되는 일 / 위임 / 기타 -->
+    <div class="mp-head"><button onclick="mpMove(-1)" aria-label="지난달">‹</button><div class="mp-title"><small id="mpYear"></small><b id="mpMonth"></b></div><button onclick="mpMove(1)" aria-label="다음 달">›</button></div>
+    <div class="mp-wrap">
+      <div class="mp-side" id="mpSide"></div>
+      <div class="mp-cal"><div class="mp-grid" id="mpGrid"></div>
+        <p class="muted" style="margin:8px 2px 0;font-size:13px">날짜를 누르면 그날 일정과 메모를 적고 체크할 수 있어요. (홈의 '오늘 할 일'과 같이 보여요)</p></div>
+    </div>
+    <details style="margin-top:22px"><summary class="muted" style="cursor:pointer;padding:6px 0">주간 계획표 · 만다라트 · 버킷리스트 (예전 화면)</summary>
+    <p class="muted" style="margin:10px 2px 10px">칸을 눌러 바로 쓰고 고치세요. 자동으로 저장됩니다. 오늘 요일은 노란색으로 표시됩니다.</p>
     <div class="week-wrap"><table class="week" id="weekTable"></table></div>
     <div class="row" style="margin-top:12px">
       <button class="btn sec grow" onclick="addWeekRow()">＋ 줄 추가</button>
@@ -451,6 +489,7 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
     <div class="card" style="margin-top:16px" id="mandalaCard"></div>
     <!-- 🪣 버킷리스트 (해마다 따로, 고치기·체크·추가·삭제) -->
     <div class="card" style="margin-top:16px" id="bucketCard"></div>
+    </details>
   </section>
 
   <!-- 💰 월 소득 1억원 달성 (삼성생명 소득) -->
@@ -565,16 +604,16 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 <script>
 /* ───────── 데이터 저장 (이 기기의 브라우저 안에 저장) ───────── */
 const KEY = 'hmsfc_app_v2';
-const APP_VERSION = '2026.12.08-265';
+const APP_VERSION = '2026.12.08-266';
 const STAGES = ['일반', '상담중', '제안', '계약', '유지관리']; // 예전 '관심' → '일반'
 // 연락 상태 (관심고객·고객 같이 씀)
 const DB_STATUS = ['미연락', '부재', '통화완료', '약속잡음', '보류', '거절'];
 const DB_STATUS_CLASS = {'미연락': 's-new', '부재': 's-miss', '통화완료': 's-talk', '약속잡음': 's-appt', '보류': '', '거절': 's-no'};
 const CEO_ISSUES = ['가업승계', '퇴직금 재원', '법인세 절감', '대표 보장', '임원 보장', '직원 복리후생', '가지급금 정리', '주식 가치평가'];
-const PAGES = {home: '홈', people: '사람', customers: '고객', dbleads: '관심고객', prospects: '가망고객', ceo: 'CEO 고객', contracted: '기계약자', cards: '삼성카드', fires: '삼성화재', goals: '목표', weekly: '주간계획', money: '월 소득 1억원 달성', studio: '콘텐츠 작업실', finder: 'DB자동발굴'};
+const PAGES = {home: '홈', people: '사람', customers: '고객', dbleads: '관심고객', prospects: '가망고객', ceo: 'CEO 고객', contracted: '기계약자', cards: '삼성카드', fires: '삼성화재', goals: '목표', weekly: '월간계획', money: '월 소득 1억원 달성', studio: '콘텐츠 작업실', finder: 'DB자동발굴'};
 
 function defaults() {
-  return {settings: {fcName: '현미숙 FC', signature: '삼성생명 FC 현미숙 드림', lastBackup: '', projGoal: 100000000, fcMonthGoal: 100000000}, customers: [], dbleads: [], prospects: [], ceos: [], contracted: [], cards: [], fires: [], notes: [], repeats: [], repeatLog: {}, goals: {}, perf: [], routines: defaultRoutines(), routineLog: {}, edu: [], tasks: [], weekly: defaultWeekly(), projects: defaultProjects(), projIncome: [], posts: [], fcIncome: [], finds: [], dailyLog: {}, _sync: {del: {}, keys: {}, settingsAt: 0}};
+  return {settings: {fcName: '현미숙 FC', signature: '삼성생명 FC 현미숙 드림', lastBackup: '', projGoal: 100000000, fcMonthGoal: 100000000}, customers: [], dbleads: [], prospects: [], ceos: [], contracted: [], cards: [], fires: [], notes: [], repeats: [], repeatLog: {}, goals: {}, perf: [], routines: defaultRoutines(), routineLog: {}, edu: [], tasks: [], weekly: defaultWeekly(), projects: defaultProjects(), projIncome: [], posts: [], fcIncome: [], finds: [], dailyLog: {}, monthly: {}, _sync: {del: {}, keys: {}, settingsAt: 0}};
 }
 function load() {
   try {
@@ -586,7 +625,7 @@ function load() {
 let db = load();
 // 동기화를 위해 무엇이 언제 바뀌었는지 기록합니다 (항목마다 _u = 고친 시각, 지운 항목은 _sync.del)
 const COLLS = ['customers', 'dbleads', 'prospects', 'ceos', 'contracted', 'cards', 'fires', 'notes', 'repeats', 'perf', 'edu', 'tasks', 'routines', 'projIncome', 'posts', 'fcIncome', 'finds'];
-const MAPS = ['goals', 'routineLog', 'weekly', 'projects', 'dailyLog', 'repeatLog'];
+const MAPS = ['goals', 'routineLog', 'weekly', 'projects', 'dailyLog', 'repeatLog', 'monthly'];
 const clone = o => JSON.parse(JSON.stringify(o));
 const bare = r => { const {_u, ...rest} = r; return JSON.stringify(rest); };
 let lastSnap = clone(db);
@@ -1055,6 +1094,57 @@ function cleanTasks() {
   if (changed) save();
 }
 
+/* ───────── 📅 월간계획: 달력 + 음력 + 이달의 칸들 ─────────
+   db.monthly['2026-12'] = {aff, must, later, deleg, etc}  (이달의 확언·감사 / 꼭 실행 / 미뤄도 되는 일 / 위임 / 기타)
+   db.monthly['2026-12-08'] = {memo}  · 그날 일정(체크)은 db.tasks(date) 그대로 → 홈 '오늘 할 일'과 같은 목록 */
+let mpYM = '';
+const MP_BOXES = [['must', '이달에 꼭 실행해야 하는 일', '#f6c6d6'], ['later', '미루어도 되는 일 (급하지 않은 일)', '#c9def4'], ['deleg', '위임하라 (다른 누군가가 할 수 있는 일)', '#f9cfb0'], ['etc', '기타', '#cfccc4']];
+let LUNAR_FMT = null;
+function lunarOf(d) { // 음력 (한국 '단기' 달력, 브라우저 기능) → {m:'10', d:'23'} (윤달은 '윤6')
+  try { LUNAR_FMT = LUNAR_FMT || new Intl.DateTimeFormat('ko-KR-u-ca-dangi', {month: 'numeric', day: 'numeric'});
+    const p = LUNAR_FMT.formatToParts(d); const m = (p.find(x => x.type === 'month') || {}).value, dd = (p.find(x => x.type === 'day') || {}).value; return m && dd ? {m, d: dd} : null; }
+  catch (e) { return null; }
+}
+function mpMove(n) { const [y, m] = mpYM.split('-').map(Number), d = new Date(y, m - 1 + n, 1); mpYM = d.getFullYear() + '-' + pad(d.getMonth() + 1); renderMonthly(); }
+function mpSaveBox(k, v) { db.monthly = db.monthly || {}; const o = {...(db.monthly[mpYM] || {})}; o[k] = v; db.monthly[mpYM] = o; clearTimeout(window._mpT); window._mpT = setTimeout(save, 600); }
+function renderMonthly() {
+  db.monthly = db.monthly || {};
+  if (!mpYM) mpYM = today().slice(0, 7);
+  const [y, m] = mpYM.split('-').map(Number), M = db.monthly[mpYM] || {}, t = today();
+  $('mpYear').textContent = y + '년'; $('mpMonth').textContent = m + '월';
+  $('mpSide').innerHTML = `<div class="mp-box mp-aff"><textarea placeholder="이달의 확언 · 감사를 적어요.
+예: 다함께 잘 사는 세상을 만들기 위해 나눔을 실천하였더니 풍요로운 삶을 살게 되어서 감사합니다." oninput="mpSaveBox('aff',this.value)">${esc(M.aff || '')}</textarea></div>` +
+    MP_BOXES.map(([k, lb, c]) => `<div class="mp-box"><h4 style="background:${c}">${lb}</h4><textarea placeholder="한 줄에 하나씩" oninput="mpSaveBox('${k}',this.value)">${esc(M[k] || '')}</textarea></div>`).join('');
+  const first = new Date(y, m - 1, 1), days = new Date(y, m, 0).getDate(), lead = first.getDay();
+  let html = ['일', '월', '화', '수', '목', '금', '토'].map((d, i) => `<div class="dow ${i === 0 ? 'sun' : i === 6 ? 'sat' : ''}">${d}</div>`).join('');
+  for (let i = 0; i < lead; i++) html += '<div class="mp-day empty"></div>';
+  for (let d = 1; d <= days; d++) {
+    const date = `${mpYM}-${pad(d)}`, dow = (lead + d - 1) % 7, L = lunarOf(new Date(y, m - 1, d, 12));
+    const lunTxt = L ? (L.d === '1' || d === 1 ? `${L.m}.${L.d}` : L.d) : '', lunB = L && (L.d === '1' || d === 1);
+    const tasks = db.tasks.filter(k => k.date === date), memo = ((db.monthly[date] || {}).memo || '').split('\n')[0];
+    html += `<div class="mp-day ${dow === 0 ? 'sun' : dow === 6 ? 'sat' : ''} ${date === t ? 'today' : ''}" onclick="mpDay('${date}')">
+      <div class="mp-top"><span class="num">${d}</span><span class="lun ${lunB ? 'b' : ''}">${esc(lunTxt)}</span></div>
+      ${tasks.slice(0, 3).map(k => `<div class="it ${k.done ? 'done' : ''}">${k.done ? '✓' : '·'} ${esc(k.text)}</div>`).join('')}${tasks.length > 3 ? `<div class="it muted">+${tasks.length - 3}</div>` : ''}
+      ${memo ? `<div class="it" style="color:#6b7280">📝 ${esc(memo)}</div>` : ''}</div>`;
+  }
+  const tail = (7 - (lead + days) % 7) % 7; for (let i = 0; i < tail; i++) html += '<div class="mp-day empty"></div>';
+  $('mpGrid').innerHTML = html;
+}
+// 날짜를 누르면: 그날 일정(체크) + 메모
+function mpDay(date) {
+  const [y, m, d] = date.split('-').map(Number), dt = new Date(y, m - 1, d, 12), L = lunarOf(dt), tasks = db.tasks.filter(k => k.date === date);
+  openSheet(`${m}월 ${d}일 (${DAYS[dt.getDay()]})${L ? ` · 음력 ${L.m}.${L.d}` : ''}`, `
+    <div class="row" style="margin-bottom:8px"><input id="mpNew" class="grow" style="flex:1;min-width:0" placeholder="일정·할 일 적기" onkeydown="if(event.key==='Enter'&&!event.isComposing)mpAdd('${date}')"><button class="btn" onclick="mpAdd('${date}')">＋</button></div>
+    <ul class="list">${tasks.map(k => `<li class="task"><input type="checkbox" ${k.done ? 'checked' : ''} onchange="mpToggle('${k.id}','${date}')" style="width:22px;height:22px;flex:none">
+      <span class="txt" style="${k.done ? 'text-decoration:line-through;color:#9aa1ab' : ''}">${esc(k.text)}</span><button class="btn danger sm" onclick="mpDel('${k.id}','${date}')">삭제</button></li>`).join('') || '<li class="empty">아직 적은 일정이 없어요.</li>'}</ul>
+    <label style="margin-top:12px">메모</label><textarea id="mpMemo" style="min-height:110px" placeholder="그날 메모를 자유롭게 적어요." oninput="mpMemoSave('${date}',this.value)">${esc((db.monthly[date] || {}).memo || '')}</textarea>
+    <button class="btn" style="width:100%;margin-top:10px" onclick="closeSheet()">완료</button>`);
+}
+function mpAdd(date) { const v = $('mpNew').value.trim(); if (!v) return; db.tasks.push({id: uid(), text: v, date, done: false, doneAt: ''}); save(); renderMonthly(); mpDay(date); setTimeout(() => $('mpNew') && $('mpNew').focus(), 50); }
+function mpToggle(id, date) { const k = db.tasks.find(x => x.id === id); if (!k) return; k.done = !k.done; k.doneAt = k.done ? today() : ''; save(); renderMonthly(); mpDay(date); }
+function mpDel(id, date) { db.tasks = db.tasks.filter(x => x.id !== id); save(); renderMonthly(); mpDay(date); }
+function mpMemoSave(date, v) { db.monthly = db.monthly || {}; if (v.trim()) db.monthly[date] = {...(db.monthly[date] || {}), memo: v}; else delete db.monthly[date]; clearTimeout(window._mpT); window._mpT = setTimeout(() => { save(); renderMonthly(); }, 600); }
+
 /* ───────── 📝 주간계획 (보험 외 개인 계획표) ─────────
    줄(행)마다 색과 이름이 있고, 요일(1=월 … 6=토, 0=일)마다 칸이 있습니다. */
 const WEEK_COLS = [1, 2, 3, 4, 5, 6, 0];
@@ -1183,6 +1273,7 @@ function bucketDel(y, id) {
 }
 function bucketDelOk(y, id) { clearTimeout(bucketTimer); const B = bucketData(); B[y] = B[y].filter(o => o.id !== id); save(); closeSheet(); renderBucket(true); toast('지웠어요.'); }
 function renderWeekly() {
+  renderMonthly();
   renderMandala();
   renderBucket();
   const td = new Date().getDay();
@@ -1267,7 +1358,7 @@ function openMore() {
   // 자주 쓰는 업무 화면 (사용자 요청으로 다시 바로 보이게): 2칸씩 큰 버튼
   const tile = (pg, icon, label) => `<button class="btn sec" style="padding:14px 8px;font-size:15px;line-height:1.3" onclick="closeSheet();OLDNAV='${pg}';location.hash='${pg}'"><span style="font-size:22px;display:block">${icon}</span>${label}</button>`;
   const tiles = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">` + tile('finder', '🔎', 'DB자동발굴') + tile('studio', '🎬', '콘텐츠 작업실') +
-    tile('contracted', '📋', '기계약자') + tile('cards', '💳', '삼성카드') + tile('fires', '🔥', '삼성화재') + tile('money', '💰', '월 소득') + tile('weekly', '📝', '주간계획') + '</div>';
+    tile('contracted', '📋', '기계약자') + tile('cards', '💳', '삼성카드') + tile('fires', '🔥', '삼성화재') + tile('money', '💰', '월 소득') + tile('weekly', '📅', '월간계획') + '</div>';
   openSheet('더보기', tiles + big('🪪', '디지털 명함 만들기·고치기', 'cardOpen()') + big('📨', '상담 신청 링크 · 휴대폰 알림', 'applyLinkOpen()') + big('⚙️', '설정 · 동기화 · 백업', 'openSettings()') +
     `<a class="btn" href="${SL_PRODUCTS}" target="_blank" rel="noopener" onclick="closeSheet()" style="display:block;text-decoration:none;background:#1428a0;font-size:16px">📄 삼성생명 전체상품목록 ↗</a>` +
     '<a class="btn" href="https://chatgpt.com/" target="_blank" rel="noopener" onclick="return openGPT(event)" style="display:block;margin-top:8px;text-decoration:none;background:#10a37f;font-size:16px">🤖 ChatGPT 열기 ↗</a>' +
