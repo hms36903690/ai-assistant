@@ -597,7 +597,7 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 <script>
 /* ───────── 데이터 저장 (이 기기의 브라우저 안에 저장) ───────── */
 const KEY = 'hmsfc_app_v2';
-const APP_VERSION = '2026.12.08-275';
+const APP_VERSION = '2026.12.08-276';
 const STAGES = ['일반', '상담중', '제안', '계약', '유지관리']; // 예전 '관심' → '일반'
 // 연락 상태 (관심고객·고객 같이 씀)
 const DB_STATUS = ['미연락', '부재', '통화완료', '약속잡음', '보류', '거절'];
@@ -872,15 +872,15 @@ function personItem(kind, p, meta, right) {
 /* ───────── 👥 사람: 고객·관심·CEO·가망을 한 목록에서 (새 신청 → 연락할 날 지난 사람 → 다음 연락일 순) ───────── */
 const KIND_LB = {c: '고객', d: '관심', ceo: 'CEO', p: '가망'};
 let pplKind = '';
-function peopleAll() {
-  return [['c', db.customers], ['d', db.dbleads], ['ceo', db.ceos], ['p', db.prospects]].flatMap(([k, arr]) => arr.map(x => [k, x]));
+function peopleAll(withCust = true) {
+  return [...(withCust ? [['c', db.customers]] : []), ['d', db.dbleads], ['ceo', db.ceos], ['p', db.prospects]].flatMap(([k, arr]) => arr.map(x => [k, x]));
 }
 function renderPeople() {
-  const q = $('pplSearch').value.trim().toLowerCase(), t = today(), all = peopleAll();
+  const q = $('pplSearch').value.trim().toLowerCase(), t = today(), all = peopleAll(false); // 사람 화면에는 고객 빼고 (고객은 더보기 > 고객)
   // 가망 = 가망고객 + 고객·관심·CEO에서 '가망' 체크한 사람
   const inK = ([kk, x], k) => !k || (k === 'star' ? x.star : k === 'p' ? kk === 'p' || x.pros : kk === k);
   const cnt = k => all.filter(e => inK(e, k)).length;
-  $('pplChips').innerHTML = [['', '전체'], ['c', '고객'], ['d', '관심'], ['ceo', 'CEO'], ['p', '가망'], ['star', '⭐ 중요']].map(([k, lb]) =>
+  $('pplChips').innerHTML = [['', '전체'], ['d', '관심'], ['ceo', 'CEO'], ['p', '가망'], ['star', '⭐ 중요']].map(([k, lb]) =>
     `<button class="${pplKind === k ? 'on' : ''}" onclick="pplKind='${k}';renderPeople()">${lb} ${cnt(k)}</button>`).join('');
   const rank = ([, x]) => x.isNew ? 0 : x.next && x.next <= t ? 1 : x.next ? 2 : 3;
   const list = all.filter(([k, x]) => inK([k, x], pplKind) &&
@@ -895,7 +895,7 @@ function renderPeople() {
 }
 function addPersonOpen() {
   const b = (js, icon, lb, sub) => `<button class="btn sec" style="width:100%;margin-bottom:8px;text-align:left;padding:14px;font-size:16px" onclick="${js}">${icon} ${lb}<br><small class="muted" style="font-weight:400">${sub}</small></button>`;
-  openSheet('누구를 추가할까요?', b('editCustomer()', '👥', '고객', '계약했거나 관리하는 분') + b('editDb()', '📥', '관심고객', '관심을 보인 분, 상담 전인 분') +
+  openSheet('누구를 추가할까요?', b('editDb()', '📥', '관심고객', '관심을 보인 분, 상담 전인 분') +
     b('editCeo()', '🏢', 'CEO', '사업자·법인 대표') + b('editProspect()', '🌱', '가망고객', '소개받은 분, 연락해 볼 지인'));
 }
 
@@ -1353,13 +1353,13 @@ function openMore() {
   const old = (pg, icon, label) => `<button class="btn sec sm" style="width:100%;margin-bottom:6px;text-align:left" onclick="closeSheet();OLDNAV='${pg}';location.hash='${pg}'">${icon} ${label}</button>`;
   // 자주 쓰는 업무 화면 (사용자 요청으로 다시 바로 보이게): 2칸씩 큰 버튼
   const tile = (pg, icon, label) => `<button class="btn sec" style="padding:14px 8px;font-size:15px;line-height:1.3" onclick="closeSheet();OLDNAV='${pg}';location.hash='${pg}'"><span style="font-size:22px;display:block">${icon}</span>${label}</button>`;
-  const tiles = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">` + tile('finder', '🔎', 'DB자동발굴') + tile('studio', '🎬', '콘텐츠 작업실') +
+  const tiles = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">` + tile('customers', '👥', '고객') + tile('finder', '🔎', 'DB자동발굴') + tile('studio', '🎬', '콘텐츠 작업실') +
     tile('contracted', '📋', '기계약자') + tile('cards', '💳', '삼성카드') + tile('fires', '🔥', '삼성화재') + tile('money', '💰', '월 소득') + tile('weekly', '📅', '월간계획') + tile('goals', '🎯', '목표 설정') + '</div>';
   openSheet('더보기', tiles + big('🪪', '디지털 명함 만들기·고치기', 'cardOpen()') + big('📨', '상담 신청 링크 · 휴대폰 알림', 'applyLinkOpen()') + big('⚙️', '설정 · 동기화 · 백업', 'openSettings()') +
     `<a class="btn" href="${SL_PRODUCTS}" target="_blank" rel="noopener" onclick="closeSheet()" style="display:block;text-decoration:none;background:#1428a0;font-size:16px">📄 삼성생명 전체상품목록 ↗</a>` +
     '<a class="btn" href="https://chatgpt.com/" target="_blank" rel="noopener" onclick="return openGPT(event)" style="display:block;margin-top:8px;text-decoration:none;background:#10a37f;font-size:16px">🤖 ChatGPT 열기 ↗</a>' +
     `<details style="margin-top:16px"><summary class="muted" style="cursor:pointer;padding:6px 0">예전 고객 화면 보기 (고객·관심·가망·CEO 따로)</summary><div style="margin-top:8px">` +
-    old('customers', '👥', '고객 (예전 화면)') + old('dbleads', '📥', '관심고객 (예전 화면)') + old('prospects', '🌱', '가망고객 (예전 화면)') + old('ceo', '🏢', 'CEO (예전 화면)') + '</div></details>');
+    old('dbleads', '📥', '관심고객 (예전 화면)') + old('prospects', '🌱', '가망고객 (예전 화면)') + old('ceo', '🏢', 'CEO (예전 화면)') + '</div></details>');
 }
 // 📄 삼성생명 공시실 '전체상품목록' (상품마다 상품요약서·사업방법서·보험약관이 있는 목록) — 바로 열기만
 const SL_PRODUCTS = 'https://www.samsunglife.com/individual/products/disclosure/sales/PDO-PRPRI010110M';
