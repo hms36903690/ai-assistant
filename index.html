@@ -338,7 +338,7 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
     <div class="card" id="routineCard"></div>
     <div class="card" id="bdayCard" style="display:none"></div>
     <div id="homeCardBox" style="display:none"></div>
-    <div class="card"><h3 style="margin:0 0 8px" id="homeGoalTitle">이번 달 목표</h3><div style="display:flex;margin-bottom:10px;gap:6px;align-items:center;flex-wrap:nowrap"><button class="btn sec sm" onclick="homeGoalStep(-1)" aria-label="지난달">◀</button><input type="month" id="homeGoalMonth" aria-label="목표 달" style="flex:1;min-width:0;padding:6px 6px;font-size:14px" onchange="renderHomeGoals()"><button class="btn sec sm" onclick="homeGoalStep(1)" aria-label="다음달">▶</button></div><div id="homeGoals"></div></div>
+    <div class="card"><div class="row" style="margin-bottom:8px;align-items:center"><h3 class="grow" style="margin:0" id="homeGoalTitle">이번 달 목표</h3><input type="month" id="homeGoalMonth" hidden><button class="btn sec sm" onclick="goalEdit($('homeGoalMonth').value||thisMonth())">✏️ 고치기</button></div><div id="homeGoals"></div></div>
     <div class="card" style="padding:14px 10px"><div class="mp-root" id="homeMp"></div></div>
     <div class="card" style="display:none">
       <div class="row" style="margin-bottom:10px;gap:10px"><h3 style="margin:0;white-space:nowrap">오늘 할 일</h3><input type="date" id="taskDate" aria-label="할 일 날짜" style="width:auto;padding:6px 8px;font-size:14px"></div>
@@ -603,7 +603,7 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 <script>
 /* ───────── 데이터 저장 (이 기기의 브라우저 안에 저장) ───────── */
 const KEY = 'hmsfc_app_v2';
-const APP_VERSION = '2026.12.08-289';
+const APP_VERSION = '2026.12.08-290';
 const STAGES = ['일반', '상담중', '제안', '계약', '유지관리']; // 예전 '관심' → '일반'
 // 연락 상태 (관심고객·고객 같이 씀)
 const DB_STATUS = ['미연락', '부재', '통화완료', '약속잡음', '보류', '거절'];
@@ -4039,16 +4039,16 @@ function goalTiles(m) {
       <div class="gt-left">${left ? `${fmt(left)} 남음 · ${pct}%` : '🎉 달성!'}</div></div>`;
   }).join('')}</div>`;
 }
-function renderHomeGoals() {
+function renderHomeGoals() { // 심플: 목표 한 줄씩 (현재 / 목표 + 얇은 막대)만
   if (!$('homeGoalMonth').value) $('homeGoalMonth').value = thisMonth();
-  const m = $('homeGoalMonth').value, now = thisMonth();
-  $('homeGoalTitle').textContent = m === now ? '🎯 이번 달 목표' : `🎯 ${+m.slice(5)}월 목표`;
-  const tiles = goalTiles(m), P = (db.goals[m] || {}).plan;
-  let days = '';
-  if (m === now) { const t = new Date(), last = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate(); days = `<div class="muted" style="font-size:13px;margin:0 0 8px">이번 달 남은 날 <b>${last - t.getDate()}일</b></div>`; }
-  const plan = P ? `<details class="gt-plan"><summary>📋 상품 목표 보기 (종신·보장성·연금)</summary>${planSummary(m)}</details>` : '';
-  const btns = `<div class="row" style="gap:8px;margin-top:10px"><button class="btn ${tiles ? 'sec' : ''}" style="flex:1" onclick="goalEdit('${m}')">${tiles ? '✏️ 목표 고치기' : '🎯 목표 정하기'}</button><button class="btn sec" style="flex:1" onclick="goGoalMonth('${m}')">📋 상품 목표</button></div>`;
-  $('homeGoals').innerHTML = tiles ? days + tiles + plan + btns : `<div class="empty" style="margin-bottom:4px">아직 ${m === now ? '이번 달' : +m.slice(5) + '월'} 목표가 없어요.</div>${plan}${btns}`;
+  const m = $('homeGoalMonth').value, g = db.goals[m] || {}, st = monthStats(m);
+  $('homeGoalTitle').textContent = '🎯 이번 달 목표';
+  const rows = GOAL_FIELDS.filter(f => Number(g[f.k]) > 0);
+  $('homeGoals').innerHTML = rows.length ? rows.map(f => {
+    const goal = Number(g[f.k]) * (f.k === 'consult' ? 20 : 1), cur = st[f.k], pct = Math.min(100, Math.round(cur / goal * 100));
+    const v = x => f.k === 'premium' ? shortWon(x) + '원' : x + f.unit;
+    return `<div style="margin:6px 0 10px"><div class="row" style="font-size:16px"><span class="grow">${f.label}</span><span><b>${f.k === 'premium' ? shortWon(cur) : cur}</b> / ${v(goal)}</span></div><div class="bar" style="margin-top:4px"><i class="${pct >= 100 ? 'done' : ''}" style="width:${pct}%"></i></div></div>`;
+  }).join('') : `<div class="empty" style="cursor:pointer" onclick="goalEdit('${m}')">✏️ 눌러서 이번 달 목표를 적어 보세요</div>`;
 }
 // ✏️ 목표 고치기 창: 숫자 4칸, 적는 대로 자동 저장 (보험료는 만원 단위로 쉽게)
 function goalEdit(m) {
