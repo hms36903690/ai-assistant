@@ -603,7 +603,7 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 <script>
 /* ───────── 데이터 저장 (이 기기의 브라우저 안에 저장) ───────── */
 const KEY = 'hmsfc_app_v2';
-const APP_VERSION = '2026.12.08-288';
+const APP_VERSION = '2026.12.08-289';
 const STAGES = ['일반', '상담중', '제안', '계약', '유지관리']; // 예전 '관심' → '일반'
 // 연락 상태 (관심고객·고객 같이 씀)
 const DB_STATUS = ['미연락', '부재', '통화완료', '약속잡음', '보류', '거절'];
@@ -1377,18 +1377,14 @@ const FC_KIND = ['수수료', '시책·보너스', '기타'];
 const monthSumFc = m => db.fcIncome.filter(x => (x.date || '').startsWith(m)).reduce((n, x) => n + (Number(x.amount) || 0), 0);
 const shortWon = n => n >= 100000000 ? (n / 100000000).toFixed(n % 100000000 ? 1 : 0) + '억' : n >= 10000 ? Math.round(n / 10000).toLocaleString('ko-KR') + '만' : (n || 0).toLocaleString('ko-KR');
 /* ── 📝 하루 실적 기록표 (월 소득 1억원 달성) ── */
-const DAILY_ITEMS = [
-  ['contact', '고객 연락', '10~15명', 10, '명'],
-  ['appt', '상담 약속', '2~3건', 2, '건'],
-  ['meet', '고객 상담', '2명', 2, '명'],
-  ['analysis', '보장분석', '1~2건', 1, '건'],
-  ['propose', '상품 제안', '1~2건', 1, '건'],
-  ['contract', '계약', '매일 도전', 1, '건'],
-  ['follow', '후속관리', '3~5명', 3, '명'],
-  ['refAsk', '소개 요청', '1~2명', 1, '명'],
-  ['referral', '소개 고객', '1명 이상 도전', 1, '명'],
-  ['ceo', 'CEO·법인대표 접촉', '1~2명', 1, '명'],
-];
+const DAILY_ITEMS = [ // 사용자 요청: 명상·절·스마트쏙쏙듣기·보장설계·미팅·리쿠르팅 (예전 항목 기록은 지우지 않고 화면에서만 뺌)
+  ['meditate', '명상', '매일', 1, '회'],
+  ['bow', '절', '매일', 1, '회'],
+  ['sssk', '스마트쏙쏙듣기', '매일', 1, '회'],
+  ['analysis', '보장설계', '1~2건', 1, '건'],
+  ['meet', '미팅', '2건', 2, '건'],
+  ['recruit', '리쿠르팅', '1명', 1, '명'],
+]
 let dlDate = '';
 const dlGet = d => db.dailyLog[d] || {counts: {}, premium: '', keep: [], tmrCustomer: '', tmrTodo: ''};
 function dlUpdate(fn) { const d = dlDate; const v = clone(dlGet(d)); fn(v); db.dailyLog[d] = v; projSaveSoon(); }
@@ -1471,7 +1467,7 @@ function dlDateSheet() {
     <div class="card"><h3>저장된 기록 (눌러서 열고 고치기)</h3><ul class="list">${Object.keys(db.dailyLog).filter(d => dlHasData(db.dailyLog[d])).sort().reverse().slice(0, 30).map(d => {
       const c = db.dailyLog[d].counts || {};
       return `<li class="task" style="cursor:pointer${d === dlDate ? ';background:#fef9c3' : ''}" onclick="dlGo('${d}')"><span class="tag">${d.slice(5).replace('-', '/')}(${WEEK(d)})</span>
-        <span class="txt">연락 ${c.contact || 0} · 상담 ${c.meet || 0} · 계약 ${c.contract || 0}</span><span class="muted">열기 ›</span></li>`; }).join('') || '<li class="empty">아직 저장된 기록이 없어요.</li>'}</ul></div>`);
+        <span class="txt">보장설계 ${c.analysis || 0} · 미팅 ${c.meet || 0} · 리쿠르팅 ${c.recruit || 0}</span><span class="muted">열기 ›</span></li>`; }).join('') || '<li class="empty">아직 저장된 기록이 없어요.</li>'}</ul></div>`);
 }
 let dlEditing = false;
 // 적던 내용을 바로 저장 (잠그지 않음)
@@ -1492,7 +1488,7 @@ function dlSavedHtml() {
     const done = DAILY_ITEMS.filter(([k, , , min]) => (Number(c[k]) || 0) >= min).length;
     return `<li class="task${d === dlDate ? ' sel' : ''}" style="cursor:pointer${d === dlDate ? ';background:#fef9c3' : ''}">
       <span class="tag">${d.slice(5).replace('-', '/')}(${WEEK(d)})</span>
-      <span class="txt" onclick="dlDate='${d}';renderDailyLog();document.getElementById('dailyLogCard').scrollIntoView({behavior:'smooth'})">달성 ${done}/${DAILY_ITEMS.length} · 연락 ${c.contact || 0} · 상담 ${c.meet || 0} · 계약 ${c.contract || 0}${(L.keep || []).filter(r => r.name).length ? ` · 챙길 고객 ${(L.keep || []).filter(r => r.name).length}명` : ''}${L.tmrCustomer || L.tmrTodo ? ' · 마무리 ✓' : ''}</span>
+      <span class="txt" onclick="dlDate='${d}';renderDailyLog();document.getElementById('dailyLogCard').scrollIntoView({behavior:'smooth'})">달성 ${done}/${DAILY_ITEMS.length} · 보장설계 ${c.analysis || 0} · 미팅 ${c.meet || 0} · 리쿠르팅 ${c.recruit || 0}${(L.keep || []).filter(r => r.name).length ? ` · 챙길 고객 ${(L.keep || []).filter(r => r.name).length}명` : ''}${L.tmrCustomer || L.tmrTodo ? ' · 마무리 ✓' : ''}</span>
       <button class="btn danger sm" onclick="dlDelete('${d}')">삭제</button></li>`; }).join('') || '<li class="empty">아직 저장된 기록이 없어요.</li>';
 }
 function dlTomorrow() {
