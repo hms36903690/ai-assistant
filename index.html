@@ -312,7 +312,6 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
   <button data-page="cards">💳 삼성카드</button>
   <button data-page="fires">🔥 삼성화재</button>
   <button data-page="money">💰 월 소득 1억원 달성</button>
-  <button onclick="openMore()">☰ 더보기</button>
   <a class="side-link" href="https://www.samsunglife.com/individual/products/disclosure/sales/PDO-PRPRI010110M" target="_blank" rel="noopener">📄 삼성생명 전체상품목록 ↗</a>
   <a class="side-link" style="margin-top:8px" href="https://chatgpt.com/" target="_blank" rel="noopener" onclick="return openGPT(event)">🤖 ChatGPT ↗</a>
 </nav>
@@ -353,6 +352,7 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
       <div class="card" style="grid-column:1/-1"><div class="row" style="margin-bottom:10px;gap:10px"><h3 style="margin:0;white-space:nowrap" id="homeGoalTitle">이번 달 목표</h3><input type="month" id="homeGoalMonth" aria-label="목표 달" style="width:auto;padding:6px 8px;font-size:14px" onchange="renderHomeGoals()"></div><div id="homeGoals"></div></div>
       <div class="card" style="grid-column:1/-1;display:none" id="eduCard"></div>
     </div>
+    <div class="card" id="homeMore"></div>
     <div class="card"><div class="row" style="margin-bottom:6px"><h3 class="grow" style="margin:0">🗒️ 메모장</h3><span class="muted" id="memoSaved" style="font-size:12px"></span>
         <button class="btn sec sm" id="memoOpenBtn" onclick="memoToggle('main')">펼치기 ▾</button>
         <button class="btn sec sm" onclick="copyText($('homeMemo').value)">📋 복사</button></div>
@@ -582,7 +582,6 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 <nav class="bottom-nav" id="bottomNav">
   <button data-page="home"><span>🏠</span>홈</button>
   <button data-page="people"><span>👥</span>사람</button>
-  <button id="moreBtn" onclick="openMore()"><span>☰</span>더보기</button>
 </nav>
 
 <div class="sheet-bg" id="sheetBg" onclick="if(event.target===this)closeSheet()">
@@ -597,7 +596,7 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 <script>
 /* ───────── 데이터 저장 (이 기기의 브라우저 안에 저장) ───────── */
 const KEY = 'hmsfc_app_v2';
-const APP_VERSION = '2026.12.08-276';
+const APP_VERSION = '2026.12.08-277';
 const STAGES = ['일반', '상담중', '제안', '계약', '유지관리']; // 예전 '관심' → '일반'
 // 연락 상태 (관심고객·고객 같이 씀)
 const DB_STATUS = ['미연락', '부재', '통화완료', '약속잡음', '보류', '거절'];
@@ -704,7 +703,7 @@ function showPage(id) {
   if (!PAGES[id]) id = 'home';
   document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + id));
   document.querySelectorAll('[data-page]').forEach(b => b.classList.toggle('active', b.dataset.page === id));
-  $('moreBtn').classList.toggle('active', MORE_PAGES.includes(id));
+  if ($('moreBtn')) $('moreBtn').classList.toggle('active', MORE_PAGES.includes(id));
   $('pageTitle').textContent = PAGES[id];
   render(id);
   window.scrollTo(0, 0);
@@ -1347,15 +1346,17 @@ function setProj(id, k, v) { db.projects[id] = {...db.projects[id], [k]: v}; pro
 const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : (u ? 'https://' + u : '');
 const MORE_PAGES = ['goals', 'contracted', 'cards', 'fires', 'money', 'weekly', 'finder', 'studio', 'customers', 'dbleads', 'prospects', 'ceo'];
 // 핸드폰 아래 탭 '더보기'
-function openMore() {
+function openMore() { openSheet('더보기', moreHtml(2)); }
+// ☰ 더보기 메뉴는 없앰(사용자 요청) → 같은 버튼들을 홈 맨 아래 '바로가기' 칸에
+function moreHtml(cols = 3) {
   // 꼭 필요한 것만: 명함·상담 신청·상품목록·ChatGPT·설정. 예전 화면은 맨 아래 접어 둠 (데이터는 그대로)
   const big = (icon, label, js) => `<button class="btn sec" style="width:100%;margin-bottom:8px;text-align:left;font-size:16px;padding:14px" onclick="closeSheet();${js}">${icon} ${label}</button>`;
   const old = (pg, icon, label) => `<button class="btn sec sm" style="width:100%;margin-bottom:6px;text-align:left" onclick="closeSheet();OLDNAV='${pg}';location.hash='${pg}'">${icon} ${label}</button>`;
   // 자주 쓰는 업무 화면 (사용자 요청으로 다시 바로 보이게): 2칸씩 큰 버튼
   const tile = (pg, icon, label) => `<button class="btn sec" style="padding:14px 8px;font-size:15px;line-height:1.3" onclick="closeSheet();OLDNAV='${pg}';location.hash='${pg}'"><span style="font-size:22px;display:block">${icon}</span>${label}</button>`;
-  const tiles = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">` + tile('customers', '👥', '고객') + tile('finder', '🔎', 'DB자동발굴') + tile('studio', '🎬', '콘텐츠 작업실') +
+  const tiles = `<div style="display:grid;grid-template-columns:repeat(${cols},1fr);gap:8px;margin-bottom:14px">` + tile('customers', '👥', '고객') + tile('finder', '🔎', 'DB자동발굴') + tile('studio', '🎬', '콘텐츠 작업실') +
     tile('contracted', '📋', '기계약자') + tile('cards', '💳', '삼성카드') + tile('fires', '🔥', '삼성화재') + tile('money', '💰', '월 소득') + tile('weekly', '📅', '월간계획') + tile('goals', '🎯', '목표 설정') + '</div>';
-  openSheet('더보기', tiles + big('🪪', '디지털 명함 만들기·고치기', 'cardOpen()') + big('📨', '상담 신청 링크 · 휴대폰 알림', 'applyLinkOpen()') + big('⚙️', '설정 · 동기화 · 백업', 'openSettings()') +
+  return (tiles + big('🪪', '디지털 명함 만들기·고치기', 'cardOpen()') + big('📨', '상담 신청 링크 · 휴대폰 알림', 'applyLinkOpen()') + big('⚙️', '설정 · 동기화 · 백업', 'openSettings()') +
     `<a class="btn" href="${SL_PRODUCTS}" target="_blank" rel="noopener" onclick="closeSheet()" style="display:block;text-decoration:none;background:#1428a0;font-size:16px">📄 삼성생명 전체상품목록 ↗</a>` +
     '<a class="btn" href="https://chatgpt.com/" target="_blank" rel="noopener" onclick="return openGPT(event)" style="display:block;margin-top:8px;text-decoration:none;background:#10a37f;font-size:16px">🤖 ChatGPT 열기 ↗</a>' +
     `<details style="margin-top:16px"><summary class="muted" style="cursor:pointer;padding:6px 0">예전 고객 화면 보기 (고객·관심·가망·CEO 따로)</summary><div style="margin-top:8px">` +
@@ -1960,6 +1961,7 @@ function renderHome() {
   renderRoutines();
   renderBdayCard();
   renderMonthly();
+  $('homeMore').innerHTML = '<h3>📂 바로가기</h3>' + moreHtml(3);
   renderEduCard();
 }
 
