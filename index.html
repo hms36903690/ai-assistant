@@ -608,7 +608,7 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 <script>
 /* ───────── 데이터 저장 (이 기기의 브라우저 안에 저장) ───────── */
 const KEY = 'hmsfc_app_v2';
-const APP_VERSION = '2026.12.08-300';
+const APP_VERSION = '2026.12.08-301';
 const STAGES = ['일반', '상담중', '제안', '계약', '유지관리']; // 예전 '관심' → '일반'
 // 연락 상태 (관심고객·고객 같이 씀)
 const DB_STATUS = ['미연락', '부재', '통화완료', '약속잡음', '보류', '거절'];
@@ -1403,15 +1403,17 @@ function dlStreak(k, min) {
   let n = 0; while (ok(ymd(x)) && n < 999) { n++; x.setDate(x.getDate() - 1); } return n;
 }
 const dlWkText = (k, unit, min) => { const st = dlStreak(k, min); return dlSumText(k, unit) + (st >= 2 ? ` · 🔥 ${st}일 연속` : ''); };
-// 📅 이번 주 성적표 한 줄: 매일 하는 것은 '한 날/7일', 미팅·보장설계는 '건수/평일 목표'
+// 📅 이번 달 성적표 한 줄 (선택한 날의 달): 매일 하는 것은 '한 날/그 달 날 수', 미팅·보장설계는 '건수/평일 수 × 하루 목표'
 function dlWeekHtml() {
-  const wk = weekDates(dlDate), cnt = (d, k) => Number(((db.dailyLog[d] || {}).counts || {})[k]) || 0;
-  const short = {sssk: '쏙쏙'};
-  return '📅 이번 주 · ' + DAILY_ITEMS.map(([k, name, goal, min, unit]) => {
+  const m = dlDate.slice(0, 7), [y, mo] = m.split('-').map(Number), last = new Date(y, mo, 0).getDate();
+  const days = Array.from({length: last}, (_, i) => m + '-' + String(i + 1).padStart(2, '0'));
+  const work = days.filter(d => { const w = new Date(d + 'T00:00').getDay(); return w > 0 && w < 6; }).length;
+  const cnt = (d, k) => Number(((db.dailyLog[d] || {}).counts || {})[k]) || 0, short = {sssk: '쏙쏙'};
+  return `📅 ${mo}월 한 달 · ` + DAILY_ITEMS.map(([k, name, goal, min, unit]) => {
     const nm = short[k] || name;
-    if (k === 'meet' || k === 'analysis') return `${nm} <b>${wk.reduce((t, d) => t + cnt(d, k), 0)}</b>/${min * 5}`;
-    if (k === 'recruit' || k === 'referral') return `${nm} <b>${wk.reduce((t, d) => t + cnt(d, k), 0)}</b>${unit}`;
-    return `${nm} <b>${wk.filter(d => cnt(d, k) >= min).length}</b>/7일`;
+    if (k === 'meet' || k === 'analysis') return `${nm} <b>${days.reduce((t, d) => t + cnt(d, k), 0)}</b>/${min * work}`;
+    if (k === 'recruit' || k === 'referral') return `${nm} <b>${days.reduce((t, d) => t + cnt(d, k), 0)}</b>${unit}`;
+    return `${nm} <b>${days.filter(d => cnt(d, k) >= min).length}</b>/${last}일`;
   }).join(' · ');
 }
 let dlDate = '';
