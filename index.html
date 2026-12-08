@@ -191,6 +191,10 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 .tb-range{margin-top:10px;font-size:15px;color:#555}.tb-range select{width:auto;padding:2px 8px;min-height:0;margin:0 8px 0 4px;border-radius:8px}
 .tb-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:420px){.tb-two{grid-template-columns:1fr}}
 .tb-chk{display:flex;align-items:center;gap:8px;font-size:17px;margin:6px 0}
+.mp-ent{border:1px solid var(--line);border-radius:12px;background:#fff;padding:6px 8px;margin-bottom:8px}.mp-ent.done .mp-t{text-decoration:line-through;color:#9aa1ab}
+.mp-ent-top{display:flex;align-items:center;gap:8px}.mp-ent-top input[type=checkbox]{width:22px;height:22px;flex:none}
+.mp-t{flex:1;min-width:0;border:0;font-size:16px;font-weight:700;padding:6px 2px;min-height:0;background:transparent}.mp-x{border:0;background:transparent;color:#b91c1c;font-size:16px;padding:4px 6px;cursor:pointer}
+.mp-m{width:100%;border:0;border-top:1px dashed var(--line);border-radius:0;min-height:38px;padding:6px 2px 4px 30px;font-size:14.5px;resize:none;background:transparent;color:#444}
 .final-goal{background:linear-gradient(135deg,#102a43,#243b53);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:12px;font-size:15px;line-height:1.5}
 .final-goal small{color:#fcd34d;font-size:13px}
 .dl-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -637,7 +641,7 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 <script>
 /* ───────── 데이터 저장 (이 기기의 브라우저 안에 저장) ───────── */
 const KEY = 'hmsfc_app_v2';
-const APP_VERSION = '2026.12.08-322';
+const APP_VERSION = '2026.12.08-323';
 const STAGES = ['일반', '상담중', '제안', '계약', '유지관리']; // 예전 '관심' → '일반'
 // 연락 상태 (관심고객·고객 같이 씀)
 const DB_STATUS = ['미연락', '부재', '통화완료', '약속잡음', '보류', '거절'];
@@ -767,6 +771,7 @@ function openSheet(title, html) {
 }
 const sheetOpen = () => $('sheetBg').classList.contains('open');
 function closeSheet() {
+  if (mpOpenDate) setTimeout(mpCleanup, 0);
   if (location.hash === '#studio' && $('page-studio').classList.contains('active')) setTimeout(renderStudio, 0); $('sheetBg').classList.remove('open'); document.body.style.overflow = ''; }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 
@@ -1156,7 +1161,7 @@ function renderMonthly() {
     const tasks = db.tasks.filter(k => k.date === date), memo = ((db.monthly[date] || {}).memo || '').split('\n')[0];
     html += `<div class="mp-day ${dow === 0 ? 'sun' : dow === 6 ? 'sat' : ''} ${date === t ? 'today' : ''}" onclick="mpDay('${date}')">
       <div class="mp-top"><span class="num">${d}</span><span class="lun ${lunB ? 'b' : ''}">${esc(lunTxt)}</span></div>
-      ${tasks.slice(0, 3).map(k => `<div class="it ${k.done ? 'done' : ''}">${k.done ? '✓' : '·'} ${esc(k.text)}</div>`).join('')}${tasks.length > 3 ? `<div class="it muted">+${tasks.length - 3}</div>` : ''}
+      ${tasks.slice(0, 3).map(k => `<div class="it ${k.done ? 'done' : ''}">${k.done ? '✓' : '·'} ${esc(k.text || (k.memo || '').split('\n')[0])}</div>`).join('')}${tasks.length > 3 ? `<div class="it muted">+${tasks.length - 3}</div>` : ''}
       ${memo ? `<div class="it" style="color:#6b7280">📝 ${esc(memo)}</div>` : ''}</div>`;
   }
   const tail = (7 - (lead + days) % 7) % 7; for (let i = 0; i < tail; i++) html += '<div class="mp-day empty"></div>';
@@ -1166,19 +1171,52 @@ function renderMonthly() {
       <p class="muted" style="margin:8px 2px 0;font-size:13px">날짜를 누르면 그날 일정과 메모를 적고 체크할 수 있어요.</p></div></div>`;
   ['homeMp', 'weeklyMp'].forEach(id => { const el = $(id); if (el && el.offsetParent !== null) el.innerHTML = full; });
 }
-// 날짜를 누르면: 그날 일정(체크) + 메모
+// 날짜를 누르면: 일정마다 메모가 붙은 칸 (일정 여러 개 = 메모도 여러 개). 맨 아래 빈 칸에 적으면 ＋ 없이 저절로 새 일정
+let mpOpenDate = '';
+const mpEntHtml = (k, date) => `<div class="mp-ent${k.done ? ' done' : ''}" data-id="${k.id}">
+    <div class="mp-ent-top"><input type="checkbox" ${k.done ? 'checked' : ''} onchange="mpEntSet(this,'done',this.checked)" aria-label="끝냄">
+      <input class="mp-t" value="${esc(k.text || '')}" placeholder="새 일정 적기" oninput="mpEntSet(this,'text',this.value)">
+      <button class="mp-x" onclick="mpEntDel(this)" aria-label="삭제">✕</button></div>
+    <textarea class="mp-m" rows="1" placeholder="메모 (장소·준비물 등)" oninput="mpGrow(this);mpEntSet(this,'memo',this.value)">${esc(k.memo || '')}</textarea></div>`;
 function mpDay(date) {
-  const [y, m, d] = date.split('-').map(Number), dt = new Date(y, m - 1, d, 12), L = lunarOf(dt), tasks = db.tasks.filter(k => k.date === date);
+  const [y, m, d] = date.split('-').map(Number), dt = new Date(y, m - 1, d, 12), L = lunarOf(dt);
+  // 예전에 따로 적은 그날 메모는 일정 칸으로 옮기기 (지우지 않음)
+  const old = ((db.monthly || {})[date] || {}).memo;
+  if (old && old.trim()) {
+    const first = db.tasks.find(k => k.date === date && !(k.memo || '').trim());
+    if (first) first.memo = old; else { const [t, ...rest] = old.split('\n'); db.tasks.push({id: uid(), text: t.trim(), memo: rest.join('\n').trim(), date, done: false, doneAt: ''}); }
+    const o = {...db.monthly[date]}; delete o.memo; if (Object.keys(o).length) db.monthly[date] = o; else delete db.monthly[date]; save();
+  }
+  mpOpenDate = date;
+  const tasks = db.tasks.filter(k => k.date === date);
   openSheet(`${m}월 ${d}일 (${DAYS[dt.getDay()]})${L ? ` · 음력 ${L.m}.${L.d}` : ''}`, `
-    <div class="row" style="margin-bottom:8px"><input id="mpNew" class="grow" style="flex:1;min-width:0" placeholder="일정·할 일 적기" onkeydown="if(event.key==='Enter'&&!event.isComposing)mpAdd('${date}')"><button class="btn" onclick="mpAdd('${date}')">＋</button></div>
-    <ul class="list">${tasks.map(k => `<li class="task"><input type="checkbox" ${k.done ? 'checked' : ''} onchange="mpToggle('${k.id}','${date}')" style="width:22px;height:22px;flex:none">
-      <span class="txt" style="${k.done ? 'text-decoration:line-through;color:#9aa1ab' : ''}">${esc(k.text)}</span><button class="btn danger sm" onclick="mpDel('${k.id}','${date}')">삭제</button></li>`).join('') || '<li class="empty">아직 적은 일정이 없어요.</li>'}</ul>
-    <label style="margin-top:12px">메모</label><textarea id="mpMemo" style="min-height:110px" placeholder="그날 메모를 자유롭게 적어요." oninput="mpMemoSave('${date}',this.value)">${esc((db.monthly[date] || {}).memo || '')}</textarea>
-    <button class="btn" style="width:100%;margin-top:10px" onclick="closeSheet()">완료</button>`);
+    <div id="mpEnts">${tasks.map(k => mpEntHtml(k, date)).join('')}${mpEntHtml({id: 'new'}, date)}</div>
+    <div class="muted" style="font-size:13px;margin:4px 2px 10px">맨 아래 빈 칸에 적으면 새 일정이 저절로 생겨요. 적는 대로 저장돼요.</div>
+    <button class="btn" style="width:100%" onclick="closeSheet()">완료</button>`);
+  document.querySelectorAll('#mpEnts .mp-m').forEach(mpGrow);
 }
-function mpAdd(date) { const v = $('mpNew').value.trim(); if (!v) return; db.tasks.push({id: uid(), text: v, date, done: false, doneAt: ''}); save(); renderMonthly(); mpDay(date); setTimeout(() => $('mpNew') && $('mpNew').focus(), 50); }
-function mpToggle(id, date) { const k = db.tasks.find(x => x.id === id); if (!k) return; k.done = !k.done; k.doneAt = k.done ? today() : ''; save(); renderMonthly(); mpDay(date); }
-function mpDel(id, date) { db.tasks = db.tasks.filter(x => x.id !== id); save(); renderMonthly(); mpDay(date); }
+function mpGrow(t) { t.style.height = 'auto'; t.style.height = Math.max(38, t.scrollHeight + 2) + 'px'; }
+function mpEntSet(el, key, val) {
+  const box = el.closest('.mp-ent'); let id = box.dataset.id;
+  if (id === 'new') { // 빈 칸에 처음 적는 순간 새 일정으로 만들고, 그 아래 새 빈 칸 하나 더
+    id = uid(); box.dataset.id = id; db.tasks.push({id, text: '', memo: '', date: mpOpenDate, done: false, doneAt: ''});
+    box.insertAdjacentHTML('afterend', mpEntHtml({id: 'new'}, mpOpenDate));
+  }
+  const k = db.tasks.find(x => x.id === id); if (!k) return;
+  if (key === 'done') { k.done = val; k.doneAt = val ? today() : ''; box.classList.toggle('done', val); } else k[key] = key === 'text' ? val.trim() ? val : '' : val;
+  clearTimeout(window._mpT); window._mpT = setTimeout(() => { save(); renderMonthly(); }, 600);
+}
+function mpEntDel(btn) {
+  const box = btn.closest('.mp-ent'), id = box.dataset.id; if (id === 'new') { box.querySelectorAll('input:not([type]),textarea').forEach(x => { x.value = ''; }); return; }
+  const k = db.tasks.find(x => x.id === id); if (k && (k.text || k.memo) && !confirm(`'${k.text || '이 일정'}'을(를) 지울까요?`)) return;
+  db.tasks = db.tasks.filter(x => x.id !== id); box.remove(); save(); renderMonthly();
+}
+// 창을 닫을 때: 이름·메모가 모두 빈 일정은 정리
+function mpCleanup() {
+  if (!mpOpenDate) return; const d = mpOpenDate; mpOpenDate = '';
+  db.tasks = db.tasks.filter(k => !(k.date === d && !(k.text || '').trim() && !(k.memo || '').trim()));
+  clearTimeout(window._mpT); save(); renderMonthly();
+}
 function mpMemoSave(date, v) { db.monthly = db.monthly || {}; const o = {...(db.monthly[date] || {})}; if (v.trim()) o.memo = v; else delete o.memo; if (Object.keys(o).length) db.monthly[date] = o; else delete db.monthly[date]; clearTimeout(window._mpT); window._mpT = setTimeout(() => { save(); renderMonthly(); }, 600); }
 
 /* ───────── 📝 주간계획 (보험 외 개인 계획표) ─────────
