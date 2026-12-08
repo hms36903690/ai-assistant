@@ -169,8 +169,28 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 .proj-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .proj-head input.pname{flex:1;min-width:0;font-weight:800;font-size:16px;border:0;border-bottom:1px dashed var(--line);border-radius:0;padding:4px 2px;background:transparent}
 .q2{display:grid;grid-template-columns:1fr 1fr;gap:12px;word-break:keep-all;font-size:13px;line-height:1.5}@media(max-width:480px){.q2{font-size:12px;gap:8px}.q2>div+div{padding-left:8px!important}}.q2>div+div{border-left:1px solid rgba(255,255,255,.25);padding-left:12px}
-.tb-row{display:grid;grid-template-columns:34px 1fr 1fr;gap:6px;align-items:center;margin-bottom:6px}.tb-row b{text-align:right;font-size:15px;color:var(--sub)}
-.tb-hd span{font-size:12px;color:var(--sub);padding-left:4px}.tb-cell{min-height:0;height:38px;padding:6px 8px;font-size:14px}.tb-cell.now{border:2px solid #e7a22b;background:#fff6e0}
+.tb-paper{background:#f8f6f1;border-radius:14px;padding:12px 10px 4px;font-family:Gaegu,"Nanum Pen Script",cursive;color:#222}
+.tb-paper input,.tb-paper textarea,.tb-paper select{font-family:inherit;font-size:16px}
+.tb-head{display:flex;align-items:center;justify-content:space-between}.tb-head>button{border:0;background:transparent;font-size:28px;color:#888;padding:2px 14px;cursor:pointer}
+.tb-date{position:relative;cursor:pointer;font-size:21px}.tb-date input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.tb-sub{text-align:center;font-size:14px;color:#888;margin:0 0 12px}.tb-sub a{color:#c2410c}
+.tb-card{background:#fffdf8;border:1.5px solid #2b2b2b;border-radius:6px;box-shadow:3px 3px 0 #2b2b2b;padding:12px 12px 10px;margin-bottom:16px}
+.tb-card h3{margin:0 0 4px;font-size:19px}.tb-card h3 mark{background:linear-gradient(transparent 55%,#fde68a 55%)}
+.tb-hint{font-size:14px;color:#8a7f73;margin-bottom:6px}.tb-small{font-size:14px;color:#8a7f73}.tb-cnt{font-size:15px;color:#555}.tb-cnt b{color:#c2410c}
+.tb-top{display:flex;align-items:center;gap:8px;margin:4px 0}.tb-top>b{color:#c2410c;width:14px;font-size:17px}
+.tb-top input:not([type]){flex:1;min-width:0;border:0;border-bottom:1px solid #cfc8bd;border-radius:0;background:transparent;padding:4px 2px;min-height:0}.tb-top input.done{text-decoration:line-through;color:#9aa1ab}
+.tb-paper input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#2b2b2b}
+.tb-lines{width:100%;border:0;border-radius:0;background:transparent repeating-linear-gradient(transparent,transparent 29px,#d8d1c6 29px,#d8d1c6 30px);line-height:30px;min-height:90px;padding:0 2px;resize:vertical}
+.tb-r{display:grid;grid-template-columns:44px 1.5fr 1fr;border-bottom:1px solid #e1dbd1;min-height:32px;align-items:stretch}
+.tb-r.full{border-top:1px solid #cfc8bd}.tb-r .tm{text-align:right;padding:6px 6px 0 0;font-size:15px;color:#555}.tb-r:not(.full) .tm{color:#aaa;font-size:13px}
+.tb-r.now{box-shadow:inset 0 -3px 0 #f97316}.tb-r.now .tm{color:#c2410c;font-weight:700}
+.tb-r .pl{display:flex;align-items:center;border-right:1.5px dashed #cfc8bd;min-width:0}
+.tb-r input{border:0;border-radius:0;background:transparent;min-height:0;height:32px;padding:2px 6px;width:100%;min-width:0;font-size:15px}
+.tb-r .pin{border:0;background:transparent;font-size:12px;padding:0 4px;opacity:.35;cursor:pointer}.tb-r .pin.on{opacity:1}
+.tb-th{border-bottom:2px solid #2b2b2b;min-height:0}.tb-th span{font-size:14px;color:#555;padding:4px 6px}
+.tb-range{margin-top:10px;font-size:15px;color:#555}.tb-range select{width:auto;padding:2px 8px;min-height:0;margin:0 8px 0 4px;border-radius:8px}
+.tb-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:420px){.tb-two{grid-template-columns:1fr}}
+.tb-chk{display:flex;align-items:center;gap:8px;font-size:17px;margin:6px 0}
 .final-goal{background:linear-gradient(135deg,#102a43,#243b53);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:12px;font-size:15px;line-height:1.5}
 .final-goal small{color:#fcd34d;font-size:13px}
 .dl-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -285,6 +305,7 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&display=swap&text=0123456789%EC%9B%94" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* 📅 월간계획 (달력 + 이달의 확언·할 일 칸) */
 .mp-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px}
@@ -616,7 +637,7 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 <script>
 /* ───────── 데이터 저장 (이 기기의 브라우저 안에 저장) ───────── */
 const KEY = 'hmsfc_app_v2';
-const APP_VERSION = '2026.12.08-317';
+const APP_VERSION = '2026.12.08-318';
 const STAGES = ['일반', '상담중', '제안', '계약', '유지관리']; // 예전 '관심' → '일반'
 // 연락 상태 (관심고객·고객 같이 씀)
 const DB_STATUS = ['미연락', '부재', '통화완료', '약속잡음', '보류', '거절'];
@@ -1287,37 +1308,73 @@ function bucketDel(y, id) {
       <button class="btn danger grow" style="padding:14px" onclick="bucketDelOk('${y}','${id}')">네, 지울게요</button></div>`);
 }
 function bucketDelOk(y, id) { clearTimeout(bucketTimer); const B = bucketData(); B[y] = B[y].filter(o => o.id !== id); save(); closeSheet(); renderBucket(true); toast('지웠어요.'); }
-/* ───────── ⏱️ 타임박싱: db.monthly[날짜].tb = {dump, top:[{t,d}×3], s:{'0600': '할 일', …}} ───────── */
+/* ───────── ⏱️ 타임박싱 (사용자가 보내준 그림대로): db.monthly[날짜].tb = {top:[{t,d}×3], dump, s:{'0600': 계획}, r:{'0600': 한 일}, chk:{항목: true}, memo}
+   📌 고정 일정(매일 같은 계획)은 db.settings.tbPins = {'0600': '명상 · 시각화 · 오늘의 다짐', …} ───────── */
 let tbDate = '';
-const TB_FROM = 6, TB_TO = 23; // 06:00 ~ 22:30
-const tbGet = d => ({dump: '', top: [{}, {}, {}], s: {}, ...(((db.monthly || {})[d] || {}).tb || {})});
-function tbSet(fn) {
+const TB_PIN_DEFAULT = (() => { const o = {}, put = (from, to, t) => { for (let m = from; m <= to; m += 30) o[pad(Math.floor(m / 60)) + pad(m % 60)] = t; };
+  put(360, 420, '명상 · 시각화 · 오늘의 다짐'); put(480, 690, '출근 & 업무'); put(780, 1020, '보험 영업 & 보험 관련 공부'); put(1080, 1140, '집안일 & 자녀'); return o; })();
+const tbPins = () => db.settings.tbPins || TB_PIN_DEFAULT;
+const tbChecks = () => db.settings.tbChecks || ['절', '명상'];
+const TB_COLORS = ['#f6e7a6', '#f8cfb4', '#f5c6d8', '#d9d2f1', '#c9def4', '#cfe8c9'];
+const tbColor = t => { const P = tbPins(), ks = [...new Set(Object.keys(P).sort().map(k => P[k]))]; const i = ks.indexOf(t); return TB_COLORS[(i < 0 ? [...t].reduce((n, c) => n + c.charCodeAt(0), 0) : i) % TB_COLORS.length]; };
+const tbGet = d => ({dump: '', top: [{}, {}, {}], s: {}, r: {}, chk: {}, memo: '', ...(((db.monthly || {})[d] || {}).tb || {})});
+function tbSet(fn, redraw) {
   db.monthly = db.monthly || {}; const o = {...(db.monthly[tbDate] || {})}, v = tbGet(tbDate); fn(v); o.tb = v; db.monthly[tbDate] = o;
-  clearTimeout(window._tbT); window._tbT = setTimeout(save, 600);
+  clearTimeout(window._tbT); window._tbT = setTimeout(save, 600); if (redraw) renderTimebox(); else tbCount();
 }
 function tbGo(n) { const d = new Date(tbDate + 'T00:00'); d.setDate(d.getDate() + n); tbDate = ymd(d); renderTimebox(); }
+const tbPlan = (T, k) => k in T.s ? T.s[k] : (tbPins()[k] || ''); // 그날 고친 것이 없으면 고정 일정
+function tbCount() {
+  const T = tbGet(tbDate), ks = tbSlots(), el = $('tbCnt');
+  if (el) el.innerHTML = `계획 <b>${ks.filter(k => tbPlan(T, k)).length}</b> · 한 일 <b>${ks.filter(k => (T.r[k] || '').trim()).length}</b>`;
+}
+function tbSlots() { const a = []; const f = Number(db.settings.tbFrom ?? 6), t = Number(db.settings.tbTo ?? 24); for (let h = f; h < t; h++) a.push(pad(h) + '00', pad(h) + '30'); return a; }
+// 📌 누르면: 이 칸 계획을 매일 고정 / 고정 풀기
+function tbPin(k) {
+  const T = tbGet(tbDate), pins = {...tbPins()}, cur = tbPlan(T, k).trim();
+  if (pins[k] && pins[k] === cur) { if (!confirm(`'${cur}' 고정을 풀까요? (매일 나오지 않게)`)) return; delete pins[k]; toast('고정을 풀었어요'); }
+  else { if (!cur) return toast('먼저 계획을 적고 📌를 눌러 주세요'); pins[k] = cur; toast('📌 매일 같은 시간에 나와요'); }
+  db.settings.tbPins = pins; tbSet(v => { delete v.s[k]; }, true);
+}
+function tbEditChecks() {
+  const v = prompt('매일 체크리스트 항목 (쉼표로 나눠 적어요. 순서대로 보여요)', tbChecks().join(', '));
+  if (v === null) return; db.settings.tbChecks = v.split(',').map(x => x.trim()).filter(Boolean); save(); renderTimebox();
+}
 function renderTimebox() {
   if (!tbDate) tbDate = today();
-  const T = tbGet(tbDate), dt = new Date(tbDate + 'T00:00'), now = new Date(), isToday = tbDate === today();
+  const T = tbGet(tbDate), dt = new Date(tbDate + 'T00:00'), now = new Date(), isToday = tbDate === today(), pins = tbPins();
   const curSlot = isToday ? pad(now.getHours()) + (now.getMinutes() < 30 ? '00' : '30') : '';
-  let rows = '';
-  for (let h = TB_FROM; h < TB_TO; h++) {
-    const cell = mm => { const k = pad(h) + mm; return `<input class="tb-cell${k === curSlot ? ' now' : ''}" value="${esc(T.s[k] || '')}" placeholder="${mm === '00' ? '' : ''}" oninput="tbSet(v=>{v.s={...v.s,'${k}':this.value}})" aria-label="${h}시 ${mm}분">`; };
-    rows += `<div class="tb-row"><b>${h}</b>${cell('00')}${cell('30')}</div>`;
-  }
-  $('tbBox').innerHTML = `
-    <div class="card"><div class="row" style="align-items:center;gap:8px"><button class="btn sec sm" onclick="tbGo(-1)" aria-label="어제">◀</button>
-      <input type="date" value="${tbDate}" style="flex:1;min-width:0" onchange="if(this.value){tbDate=this.value;renderTimebox()}">
-      <button class="btn sec sm" onclick="tbGo(1)" aria-label="내일">▶</button>${isToday ? '' : `<button class="btn sm" onclick="tbDate=today();renderTimebox()">오늘</button>`}</div>
-      <div class="muted" style="margin-top:6px;font-size:13px">${dt.getMonth() + 1}월 ${dt.getDate()}일 (${DAYS[dt.getDay()]}) · 적는 대로 자동 저장</div></div>
-    <div class="card"><h3 style="margin:0 0 8px">⭐ 오늘 가장 중요한 3가지</h3>
-      ${T.top.map((x, i) => `<div class="row" style="gap:8px;margin-bottom:8px;align-items:center"><input type="checkbox" ${x.d ? 'checked' : ''} style="width:22px;height:22px;flex:none" onchange="tbSet(v=>{v.top=v.top.map((y,j)=>j===${i}?{...y,d:this.checked}:y)})">
-        <input value="${esc(x.t || '')}" placeholder="${i + 1}." style="flex:1;min-width:0${x.d ? ';text-decoration:line-through;color:#9aa1ab' : ''}" oninput="tbSet(v=>{v.top=v.top.map((y,j)=>j===${i}?{...y,t:this.value}:y)})"></div>`).join('')}</div>
-    <div class="card"><h3 style="margin:0 0 8px">🧠 머리 비우기</h3>
-      <textarea style="min-height:110px" placeholder="떠오르는 할 일을 모두 적어요. 그중 중요한 것을 위 3가지와 아래 시간표로 옮겨요." oninput="tbSet(v=>{v.dump=this.value})">${esc(T.dump)}</textarea></div>
-    <div class="card"><h3 style="margin:0 0 8px">⏰ 시간표 <small class="muted" style="font-size:12px;font-weight:600">30분 칸</small></h3>
-      <div class="tb-row tb-hd"><b></b><span>:00</span><span>:30</span></div>${rows}</div>`;
-  if (isToday) setTimeout(() => { const n = document.querySelector('.tb-cell.now'); if (n && location.hash === '#timebox') n.scrollIntoView({block: 'center'}); }, 50);
+  const rows = tbSlots().map(k => {
+    const plan = tbPlan(T, k), pinned = pins[k] && pins[k] === plan, hh = +k.slice(0, 2), half = k.slice(2) === '30';
+    return `<div class="tb-r${k === curSlot ? ' now' : ''}${half ? '' : ' full'}"><span class="tm">${half ? ':30' : hh + ':00'}</span>
+      <div class="pl" style="${plan ? `background:${tbColor(plan)}` : ''}"><input value="${esc(plan)}" oninput="tbSet(v=>{v.s={...v.s,'${k}':this.value}});this.parentNode.style.background=this.value?tbColor(this.value):''" aria-label="${hh}시${half ? ' 30분' : ''} 계획">${plan ? `<button class="pin${pinned ? ' on' : ''}" onclick="tbPin('${k}')" aria-label="매일 고정">📌</button>` : ''}</div>
+      <input class="dn" value="${esc(T.r[k] || '')}" oninput="tbSet(v=>{v.r={...v.r,'${k}':this.value}})" aria-label="${hh}시${half ? ' 30분' : ''} 한 일"></div>`;
+  }).join('');
+  const hourOpt = (sel, from, to, lab) => Array.from({length: to - from + 1}, (_, i) => from + i).map(h => `<option value="${h}"${h === sel ? ' selected' : ''}>${lab(h)}</option>`).join('');
+  const f = Number(db.settings.tbFrom ?? 6), t = Number(db.settings.tbTo ?? 24);
+  const ph = ['오늘 꼭 할 가장 중요한 일', '두 번째로 중요한 일', '세 번째로 중요한 일'];
+  $('tbBox').innerHTML = `<div class="tb-paper">
+    <div class="tb-head"><button onclick="tbGo(-1)" aria-label="어제">‹</button>
+      <label class="tb-date"><b>${dt.getFullYear()}년 ${dt.getMonth() + 1}월 ${dt.getDate()}일 (${DAYS[dt.getDay()]}) ▾</b><input type="date" value="${tbDate}" onchange="if(this.value){tbDate=this.value;renderTimebox()}" aria-label="날짜 고르기"></label>
+      <button onclick="tbGo(1)" aria-label="내일">›</button></div>
+    <div class="tb-sub">날짜를 누르면 지난 날을 볼 수 있어요${isToday ? '' : ` · <a href="#" onclick="tbDate=today();renderTimebox();return false">오늘로</a>`}</div>
+    <div class="tb-card"><h3><mark>우선순위 3가지</mark></h3>
+      ${T.top.map((x, i) => `<div class="tb-top"><b>${i + 1}</b><input value="${esc(x.t || '')}" placeholder="${ph[i]}" class="${x.d ? 'done' : ''}" oninput="tbSet(v=>{v.top=v.top.map((y,j)=>j===${i}?{...y,t:this.value}:y)})"><input type="checkbox" ${x.d ? 'checked' : ''} onchange="tbSet(v=>{v.top=v.top.map((y,j)=>j===${i}?{...y,d:this.checked}:y)},true)" aria-label="${i + 1}번 완료"></div>`).join('')}</div>
+    <div class="tb-card"><h3>브레인 덤프</h3><div class="tb-hint">머릿속에 있는 할 일을 한 줄에 하나씩 다 적어요.</div>
+      <textarea class="tb-lines" oninput="tbSet(v=>{v.dump=this.value})">${esc(T.dump)}</textarea></div>
+    <div class="tb-card"><div class="row" style="align-items:baseline"><h3 class="grow">시간표</h3><span class="tb-cnt" id="tbCnt"></span></div>
+      <div class="tb-hint">왼쪽에는 계획, 오른쪽에는 실제로 한 일을 적어요. 📌를 누르면 매일 같은 시간에 고정돼요. 지금 시각 줄에는 주황 줄이 있어요.</div>
+      <div class="tb-r tb-th"><span class="tm"></span><span>계획</span><span>한 일</span></div>${rows}
+      <div class="tb-range">시작 <select onchange="db.settings.tbFrom=+this.value;save();renderTimebox()">${hourOpt(f, 4, 12, h => h + '시')}</select>
+        끝 <select onchange="db.settings.tbTo=+this.value;save();renderTimebox()">${hourOpt(t, 17, 24, h => h === 24 ? '밤 12시' : (h > 12 ? h - 12 : h) + '시')}</select></div></div>
+    <div class="tb-two">
+      <div class="tb-card"><div class="row" style="align-items:baseline"><h3 class="grow" style="white-space:nowrap">매일 체크</h3><a href="#" class="tb-small" onclick="tbEditChecks();return false">항목 수정</a></div>
+        ${tbChecks().map(c => `<label class="tb-chk"><input type="checkbox" ${T.chk[c] ? 'checked' : ''} onchange="tbSet(v=>{v.chk={...v.chk,[${esc(JSON.stringify(c))}]:this.checked}})"> ${esc(c)}</label>`).join('')}
+        <div class="tb-hint" style="margin-top:6px">'항목 수정'에서 순서도 바꿀 수 있어요.</div></div>
+      <div class="tb-card"><h3>메모</h3><textarea class="tb-lines" style="min-height:96px" placeholder="오늘 마음, 생각, 기억할 것" oninput="tbSet(v=>{v.memo=this.value})">${esc(T.memo)}</textarea></div>
+    </div></div>`;
+  tbCount();
+  if (isToday) setTimeout(() => { const n = document.querySelector('.tb-r.now'); if (n && location.hash === '#timebox') n.scrollIntoView({block: 'center'}); }, 50);
 }
 function renderWeekly() {
   renderMonthly();
