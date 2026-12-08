@@ -168,7 +168,7 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 .proj-card textarea{min-height:70px;font-size:14px}
 .proj-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .proj-head input.pname{flex:1;min-width:0;font-weight:800;font-size:16px;border:0;border-bottom:1px dashed var(--line);border-radius:0;padding:4px 2px;background:transparent}
-.q2{display:grid;grid-template-columns:1fr 1fr;gap:12px;word-break:keep-all}@media(max-width:480px){.q2{font-size:13.5px;gap:8px}.q2>div+div{padding-left:8px!important}}.q2>div+div{border-left:1px solid rgba(255,255,255,.25);padding-left:12px}
+.q2{display:grid;grid-template-columns:1fr 1fr;gap:12px;word-break:keep-all;font-size:13px;line-height:1.5}@media(max-width:480px){.q2{font-size:12px;gap:8px}.q2>div+div{padding-left:8px!important}}.q2>div+div{border-left:1px solid rgba(255,255,255,.25);padding-left:12px}
 .final-goal{background:linear-gradient(135deg,#102a43,#243b53);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:12px;font-size:15px;line-height:1.5}
 .final-goal small{color:#fcd34d;font-size:13px}
 .dl-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -610,7 +610,7 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 <script>
 /* ───────── 데이터 저장 (이 기기의 브라우저 안에 저장) ───────── */
 const KEY = 'hmsfc_app_v2';
-const APP_VERSION = '2026.12.08-311';
+const APP_VERSION = '2026.12.08-312';
 const STAGES = ['일반', '상담중', '제안', '계약', '유지관리']; // 예전 '관심' → '일반'
 // 연락 상태 (관심고객·고객 같이 씀)
 const DB_STATUS = ['미연락', '부재', '통화완료', '약속잡음', '보류', '거절'];
