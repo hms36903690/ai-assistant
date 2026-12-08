@@ -595,7 +595,7 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 <script>
 /* ───────── 데이터 저장 (이 기기의 브라우저 안에 저장) ───────── */
 const KEY = 'hmsfc_app_v2';
-const APP_VERSION = '2026.12.08-282';
+const APP_VERSION = '2026.12.08-283';
 const STAGES = ['일반', '상담중', '제안', '계약', '유지관리']; // 예전 '관심' → '일반'
 // 연락 상태 (관심고객·고객 같이 씀)
 const DB_STATUS = ['미연락', '부재', '통화완료', '약속잡음', '보류', '거절'];
@@ -874,11 +874,11 @@ function peopleAll(withCust = true) {
   return [...(withCust ? [['c', db.customers]] : []), ['d', db.dbleads], ['ceo', db.ceos], ['p', db.prospects]].flatMap(([k, arr]) => arr.map(x => [k, x]));
 }
 function renderPeople() {
-  const q = $('pplSearch').value.trim().toLowerCase(), t = today(), all = peopleAll(false); // 사람 화면에는 고객 빼고 (고객은 더보기 > 고객)
+  const q = $('pplSearch').value.trim().toLowerCase(), t = today(), all = peopleAll(); // 전체고객: 고객·관심·CEO·가망 모두
   // 가망 = 가망고객 + 고객·관심·CEO에서 '가망' 체크한 사람
   const inK = ([kk, x], k) => !k || (k === 'star' ? x.star : k === 'p' ? kk === 'p' || x.pros : kk === k);
   const cnt = k => all.filter(e => inK(e, k)).length;
-  $('pplChips').innerHTML = [['', '전체'], ['d', '관심'], ['ceo', 'CEO'], ['p', '가망'], ['star', '⭐ 중요']].map(([k, lb]) =>
+  $('pplChips').innerHTML = [['', '전체'], ['c', '고객'], ['d', '관심'], ['ceo', 'CEO'], ['p', '가망'], ['star', '⭐ 중요']].map(([k, lb]) =>
     `<button class="${pplKind === k ? 'on' : ''}" onclick="pplKind='${k}';renderPeople()">${lb} ${cnt(k)}</button>`).join('');
   const rank = ([, x]) => x.isNew ? 0 : x.next && x.next <= t ? 1 : x.next ? 2 : 3;
   const list = all.filter(([k, x]) => inK([k, x], pplKind) &&
@@ -893,7 +893,7 @@ function renderPeople() {
 }
 function addPersonOpen() {
   const b = (js, icon, lb, sub) => `<button class="btn sec" style="width:100%;margin-bottom:8px;text-align:left;padding:14px;font-size:16px" onclick="${js}">${icon} ${lb}<br><small class="muted" style="font-weight:400">${sub}</small></button>`;
-  openSheet('누구를 추가할까요?', b('editDb()', '📥', '관심고객', '관심을 보인 분, 상담 전인 분') +
+  openSheet('누구를 추가할까요?', b('editCustomer()', '👥', '고객', '계약했거나 관리하는 분') + b('editDb()', '📥', '관심고객', '관심을 보인 분, 상담 전인 분') +
     b('editCeo()', '🏢', 'CEO', '사업자·법인 대표') + b('editProspect()', '🌱', '가망고객', '소개받은 분, 연락해 볼 지인'));
 }
 
