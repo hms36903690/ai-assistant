@@ -171,6 +171,7 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 .final-goal{background:linear-gradient(135deg,#102a43,#243b53);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:12px;font-size:15px;line-height:1.5}
 .final-goal small{color:#fcd34d;font-size:13px}
 .dl-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.dl-row .dl-names{grid-column:1/-1;font-size:15px;padding:8px 10px}
 .dl-row .nm{font-weight:700;font-size:14px}
 .dl-row .tg{font-size:12px;color:var(--sub)}
 .dl-row .wk{font-size:11px;color:var(--sub);white-space:nowrap}
@@ -603,7 +604,7 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 <script>
 /* ───────── 데이터 저장 (이 기기의 브라우저 안에 저장) ───────── */
 const KEY = 'hmsfc_app_v2';
-const APP_VERSION = '2026.12.08-290';
+const APP_VERSION = '2026.12.08-291';
 const STAGES = ['일반', '상담중', '제안', '계약', '유지관리']; // 예전 '관심' → '일반'
 // 연락 상태 (관심고객·고객 같이 씀)
 const DB_STATUS = ['미연락', '부재', '통화완료', '약속잡음', '보류', '거절'];
@@ -1385,6 +1386,7 @@ const DAILY_ITEMS = [ // 사용자 요청: 명상·절·스마트쏙쏙듣기·�
   ['meet', '미팅', '2건', 2, '건'],
   ['recruit', '리쿠르팅', '1명', 1, '명'],
 ]
+const DL_NAMES = ['meet', 'recruit']; // 미팅·리쿠르팅은 이름도 적기 (dailyLog[날].names)
 let dlDate = '';
 const dlGet = d => db.dailyLog[d] || {counts: {}, premium: '', keep: [], tmrCustomer: '', tmrTodo: ''};
 function dlUpdate(fn) { const d = dlDate; const v = clone(dlGet(d)); fn(v); db.dailyLog[d] = v; projSaveSoon(); }
@@ -1420,7 +1422,9 @@ function renderDailyLog() {
       <div><div class="nm">${name}</div><div class="tg">목표 ${goal}</div><div class="wk">${dlSumText(k, unit)}</div></div>
       <div class="cnt"><button${dis} onclick="dlStep('${k}',-1)" aria-label="${name} 빼기">−</button>
         <input${dis} type="number" inputmode="numeric" min="0" value="${v}" oninput="dlSet('${k}',this.value)" aria-label="${name} 실적">
-        <button${dis} onclick="dlStep('${k}',1)" aria-label="${name} 더하기">＋</button></div></div>`; }).join('')}
+        <button${dis} onclick="dlStep('${k}',1)" aria-label="${name} 더하기">＋</button></div>
+      ${DL_NAMES.includes(k) ? `<input class="dl-names" list="dlNames" value="${esc((L.names || {})[k] || '')}" placeholder="${name}한 분 이름 (여러 명은 쉼표로)" oninput="dlUpdate(v=>{v.names={...(v.names||{}),${k}:this.value}})">` : ''}</div>`; }).join('')}
+    <datalist id="dlNames">${[...db.customers, ...db.dbleads, ...db.prospects].map(c => `<option value="${esc(c.name)}">`).join('')}${db.ceos.map(c => `<option value="${esc(c.company)}">`).join('')}</datalist>
     <!-- 2. 꼭 챙길 고객 · 3. 오늘 마무리: 복잡해서 화면에서 뺌 (저장된 내용은 그대로) -->
     <div class="muted" style="margin-top:8px;font-size:12px">적는 대로 자동 저장됩니다.</div>`;
 }
@@ -1450,7 +1454,7 @@ function dlKeepToTasks() {
   save(); toast(`${rows.length}명을 오늘 할 일에 넣었어요.`);
 }
 // 저장 · 삭제 · 저장된 날짜 목록
-const dlHasData = L => L && (Object.values(L.counts || {}).some(v => Number(v) > 0) || (L.keep || []).some(r => r.name || r.todo) || L.tmrCustomer || L.tmrTodo);
+const dlHasData = L => L && (Object.values(L.names || {}).some(v => (v || '').trim()) || Object.values(L.counts || {}).some(v => Number(v) > 0) || (L.keep || []).some(r => r.name || r.todo) || L.tmrCustomer || L.tmrTodo);
 // 날짜 버튼: 날짜 고르기 · 저장 · 저장된 날 열어 고치기
 function dlShift(n) { dlFlush(); dlEditing = false; const d = new Date(dlDate + 'T00:00'); d.setDate(d.getDate() + n); dlDate = ymd(d); renderDailyLog(); }
 function dlGo(d) { dlFlush(); dlEditing = false; dlDate = d || today(); closeSheet(); renderDailyLog(); toast(`${dlDate.slice(5).replace('-', '/')}(${WEEK(dlDate)}) ${dlHasData(db.dailyLog[dlDate]) ? '기록을 열었어요' : '- 기록 없음'}`); document.getElementById('dailyLogCard').scrollIntoView({behavior: 'smooth'}); }
