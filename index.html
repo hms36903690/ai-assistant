@@ -193,6 +193,8 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 .tb-chk{display:flex;align-items:center;gap:8px;font-size:17px;margin:6px 0}
 .mp-ent{border:1px solid var(--line);border-radius:12px;background:#fff;padding:6px 8px;margin-bottom:8px}.mp-ent.done .mp-t{text-decoration:line-through;color:#9aa1ab}
 .mp-ent-top{display:flex;align-items:center;gap:8px}.mp-ent-top input[type=checkbox]{width:22px;height:22px;flex:none}
+.mp-t::placeholder{color:#c3c8cf;font-weight:400}.mp-m::placeholder{color:#c3c8cf}
+.mp-must textarea{resize:none;overflow:hidden}
 .mp-t{flex:1;min-width:0;border:0;font-size:16px;font-weight:700;padding:6px 2px;min-height:0;background:transparent}.mp-x{border:0;background:transparent;color:#b91c1c;font-size:16px;padding:4px 6px;cursor:pointer}
 .mp-m{width:100%;border:0;border-top:1px dashed var(--line);border-radius:0;min-height:38px;padding:6px 2px 4px 30px;font-size:14.5px;resize:none;background:transparent;color:#444}
 .final-goal{background:linear-gradient(135deg,#102a43,#243b53);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:12px;font-size:15px;line-height:1.5}
@@ -641,7 +643,7 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 <script>
 /* ───────── 데이터 저장 (이 기기의 브라우저 안에 저장) ───────── */
 const KEY = 'hmsfc_app_v2';
-const APP_VERSION = '2026.12.08-323';
+const APP_VERSION = '2026.12.09-324';
 const STAGES = ['일반', '상담중', '제안', '계약', '유지관리']; // 예전 '관심' → '일반'
 // 연락 상태 (관심고객·고객 같이 씀)
 const DB_STATUS = ['미연락', '부재', '통화완료', '약속잡음', '보류', '거절'];
@@ -1151,7 +1153,7 @@ function renderMonthly() {
   const [y, m] = mpYM.split('-').map(Number), M = db.monthly[mpYM] || {}, t = today();
   const side = `<div class="mp-box mp-aff"><textarea placeholder="이달의 확언 · 감사를 적어요.
 예: 다함께 잘 사는 세상을 만들기 위해 나눔을 실천하였더니 풍요로운 삶을 살게 되어서 감사합니다." oninput="mpSaveBox('aff',this.value)">${esc(M.aff || '')}</textarea></div>` +
-    MP_BOXES.map(([k, lb, c]) => `<div class="mp-box"><h4 style="background:${c}">${lb}</h4><textarea placeholder="한 줄에 하나씩" oninput="mpSaveBox('${k}',this.value)">${esc(M[k] || '')}</textarea></div>`).join('');
+    MP_BOXES.map(([k, lb, c]) => `<div class="mp-box${k === 'must' ? ' mp-must' : ''}"><h4 style="background:${c}">${lb}</h4><textarea placeholder="한 줄에 하나씩" oninput="${k === 'must' ? 'mpGrow(this);' : ''}mpSaveBox('${k}',this.value)">${esc(M[k] || '')}</textarea></div>`).join('');
   const first = new Date(y, m - 1, 1), days = new Date(y, m, 0).getDate(), lead = first.getDay();
   let html = ['일', '월', '화', '수', '목', '금', '토'].map((d, i) => `<div class="dow ${i === 0 ? 'sun' : i === 6 ? 'sat' : ''}">${d}</div>`).join('');
   for (let i = 0; i < lead; i++) html += '<div class="mp-day empty"></div>';
@@ -1169,7 +1171,7 @@ function renderMonthly() {
   const full = `<div class="mp-head"><button onclick="mpMove(-1)" aria-label="지난달">‹</button><div class="mp-title"><small>${y}년</small><b>${m}월</b></div><button onclick="mpMove(1)" aria-label="다음 달">›</button></div>
     <div class="mp-wrap"><div class="mp-side">${side}</div><div class="mp-cal"><div class="mp-grid">${html}</div>
       <p class="muted" style="margin:8px 2px 0;font-size:13px">날짜를 누르면 그날 일정과 메모를 적고 체크할 수 있어요.</p></div></div>`;
-  ['homeMp', 'weeklyMp'].forEach(id => { const el = $(id); if (el && el.offsetParent !== null) el.innerHTML = full; });
+  ['homeMp', 'weeklyMp'].forEach(id => { const el = $(id); if (el && el.offsetParent !== null) { el.innerHTML = full; el.querySelectorAll('.mp-must textarea').forEach(mpGrow); } }); // 꼭 실행할 일은 쓴 만큼 다 보이게
 }
 // 날짜를 누르면: 일정마다 메모가 붙은 칸 (일정 여러 개 = 메모도 여러 개). 맨 아래 빈 칸에 적으면 ＋ 없이 저절로 새 일정
 let mpOpenDate = '';
