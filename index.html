@@ -324,7 +324,7 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 .mp-box h4{margin:0;padding:9px 10px;text-align:center;font-size:15px;border-radius:10px}
 .mp-box textarea{width:100%;border:0;border-bottom:1px solid #d9dde3;background:transparent;resize:vertical;min-height:62px;font-size:14.5px;line-height:1.9;padding:6px 4px;
   background-image:repeating-linear-gradient(transparent,transparent 26.5px,#e2e5ea 26.5px,#e2e5ea 27.5px);background-attachment:local}
-.mp-aff{background:#c9def4;padding:10px}.mp-aff textarea{min-height:120px;background-image:repeating-linear-gradient(transparent,transparent 26.5px,#a9c4e2 26.5px,#a9c4e2 27.5px);border-bottom:0}
+.mp-aff{background:#c9def4;padding:10px}.mp-aff textarea{min-height:0;height:62px;background-image:repeating-linear-gradient(transparent,transparent 26.5px,#a9c4e2 26.5px,#a9c4e2 27.5px);border-bottom:0}
 .mp-grid{display:grid;grid-template-columns:repeat(7,1fr);border-top:2px solid #333;border-left:1px solid #d5d0c8;background:#fff}
 .mp-grid .dow{text-align:center;font-weight:700;font-size:14px;padding:7px 0;border-right:1px solid #d5d0c8;border-bottom:1px solid #444}
 .mp-grid .sun{color:#c0392b}.mp-grid .sat{color:#2e6bb7}
@@ -643,7 +643,7 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 <script>
 /* ───────── 데이터 저장 (이 기기의 브라우저 안에 저장) ───────── */
 const KEY = 'hmsfc_app_v2';
-const APP_VERSION = '2026.12.09-324';
+const APP_VERSION = '2026.12.09-325';
 const STAGES = ['일반', '상담중', '제안', '계약', '유지관리']; // 예전 '관심' → '일반'
 // 연락 상태 (관심고객·고객 같이 씀)
 const DB_STATUS = ['미연락', '부재', '통화완료', '약속잡음', '보류', '거절'];
