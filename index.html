@@ -197,6 +197,9 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 .mp-must textarea{resize:none;overflow:hidden}
 .mp-t{flex:1;min-width:0;border:0;font-size:16px;font-weight:700;padding:6px 2px;min-height:0;background:transparent}.mp-x{border:0;background:transparent;color:#b91c1c;font-size:16px;padding:4px 6px;cursor:pointer}
 .mp-m{width:100%;border:0;border-top:1px dashed var(--line);border-radius:0;min-height:38px;padding:6px 2px 4px 30px;font-size:14.5px;resize:none;background:transparent;color:#444}
+.wp-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.wp{border-collapse:collapse;min-width:760px;width:100%;table-layout:fixed;font-size:12.5px;line-height:1.5}
+.wp th{background:#dedcc6;padding:8px 2px;font-size:16px;border:1px solid #555}.wp th:last-child{background:#fff}.wp td{border:1px solid #555;padding:6px 5px;vertical-align:middle;cursor:pointer;word-break:keep-all}
+.wp .wp-sun{background:#fff;text-align:center;font-size:30px;font-weight:700;line-height:2.2}.wp th.today{background:#f59e0b;color:#fff}.wp td.today{box-shadow:inset 3px 0 0 #f59e0b,inset -3px 0 0 #f59e0b;font-weight:700}
 .final-goal{background:linear-gradient(135deg,#102a43,#243b53);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:12px;font-size:15px;line-height:1.5}
 .final-goal small{color:#fcd34d;font-size:13px}
 .dl-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -374,6 +377,7 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
     <div id="homeCardBox" style="display:none"></div>
     <div class="card"><div class="row" style="margin-bottom:8px;align-items:center"><h3 class="grow" style="margin:0" id="homeGoalTitle">이번 달 목표</h3><input type="month" id="homeGoalMonth" hidden><button class="btn sec sm" onclick="goalEdit($('homeGoalMonth').value||thisMonth())">✏️ 고치기</button></div><div id="homeGoals"></div></div>
     <div class="card" style="padding:14px 10px"><div class="mp-root" id="homeMp"></div></div>
+    <div class="card" style="padding:14px 10px"><div class="row" style="margin-bottom:8px;align-items:center"><h3 class="grow" style="margin:0">🗓️ 요일별 루틴</h3><span class="muted" style="font-size:12px">칸을 누르면 고칠 수 있어요</span></div><div id="weekPlan"></div></div>
     <div class="card" style="display:none">
       <div class="row" style="margin-bottom:10px;gap:10px"><h3 style="margin:0;white-space:nowrap">오늘 할 일</h3><input type="date" id="taskDate" aria-label="할 일 날짜" style="width:auto;padding:6px 8px;font-size:14px"></div>
       <div class="row" style="margin-bottom:6px">
@@ -643,7 +647,7 @@ label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
 <script>
 /* ───────── 데이터 저장 (이 기기의 브라우저 안에 저장) ───────── */
 const KEY = 'hmsfc_app_v2';
-const APP_VERSION = '2026.12.09-325';
+const APP_VERSION = '2026.12.09-326';
 const STAGES = ['일반', '상담중', '제안', '계약', '유지관리']; // 예전 '관심' → '일반'
 // 연락 상태 (관심고객·고객 같이 씀)
 const DB_STATUS = ['미연락', '부재', '통화완료', '약속잡음', '보류', '거절'];
@@ -1172,6 +1176,37 @@ function renderMonthly() {
     <div class="mp-wrap"><div class="mp-side">${side}</div><div class="mp-cal"><div class="mp-grid">${html}</div>
       <p class="muted" style="margin:8px 2px 0;font-size:13px">날짜를 누르면 그날 일정과 메모를 적고 체크할 수 있어요.</p></div></div>`;
   ['homeMp', 'weeklyMp'].forEach(id => { const el = $(id); if (el && el.offsetParent !== null) { el.innerHTML = full; el.querySelectorAll('.mp-must textarea').forEach(mpGrow); } }); // 꼭 실행할 일은 쓴 만큼 다 보이게
+}
+/* ───────── 🗓️ 요일별 루틴 (사용자가 보내준 표): db.settings.weekPlan = [{c: 색, d: [월~토 6칸]}], 일요일은 settings.weekSun ───────── */
+const WP_DEFAULT = () => { const six = t => Array(6).fill(t); return [
+  {c: '#cfe3bf', d: six('*명.절\n*독서\n*신문\n*오늘의 타로 한장')},
+  {c: '#dcdde8', d: six('보험: 보장설계.VIP\nCEO.실비>전문가')},
+  {c: '#e0e0cc', d: [...Array(5).fill('*스프링노트\n*스마트쏙쏙(1편 이상)\n*보험관련공부'), '드로잉.난그리기']},
+  {c: '#bfc8ea', d: ['수채화(함덕동사무소)\n(6시30분~8시30분)', '서예(7시30분~9시)', '하늘동그라미(줌)\n(8시30분~10시)', '서예(7시30분~9시)', '서예(7시30분~9시)', '서예(7시30분~9시)']},
+  {c: '#ccd8f0', d: ['*블로그(티스토리)\n*유튜브(사연스토리)', '정은(도복소리>노형)\n(10시30분~12시)', '*유튜브(사연스토리)\n*유튜브(일본스토리)', '*전자책(크몽)\n*유튜브(일본스토리)', '*유튜브(사연스토리)\n*유튜브(일본스토리)', '*유튜브\n(AI플레이리스트)']},
+  {c: '#ead6d4', d: six('*유튜브 숏폼예약(자동화)\n*주식(30분)')},
+  {c: '#ffffff', d: six('*내일할일정리\n*명상.발끝치기')},
+]; };
+const wpRows = () => db.settings.weekPlan || WP_DEFAULT();
+function renderWeekPlan() {
+  const el = $('weekPlan'); if (!el) return;
+  const rows = wpRows(), td = (new Date().getDay() + 6) % 7; // 0=월 … 6=일
+  const head = ['월', '화', '수', '목', '금', '토', '일'].map((d, i) => `<th class="${i === td ? 'today' : ''}">${d}</th>`).join('');
+  const body = rows.map((r, ri) => `<tr>${r.d.map((t, i) => `<td class="${i === td ? 'today' : ''}" style="background:${r.c}" onclick="wpEdit(${ri},${i})">${esc(t).replace(/\n/g, '<br>')}</td>`).join('')}${ri === 0 ? `<td class="wp-sun${td === 6 ? ' today' : ''}" rowspan="${rows.length}" onclick="wpEdit(-1,6)">${esc(db.settings.weekSun || '자율').split('').join('<br>')}</td>` : ''}</tr>`).join('');
+  el.innerHTML = `<div class="wp-scroll"><table class="wp"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+  const t = el.querySelector('th.today'), sc = el.querySelector('.wp-scroll'); if (t && sc) sc.scrollLeft = Math.max(0, t.offsetLeft - 40);
+}
+function wpEdit(ri, i) {
+  const rows = wpRows(), cur = ri < 0 ? (db.settings.weekSun || '자율') : rows[ri].d[i], day = '월화수목금토일'[i];
+  openSheet(`🗓️ ${day}요일 루틴 고치기`, `<textarea id="wpTxt" style="min-height:140px">${esc(cur)}</textarea>
+    ${ri < 0 ? '' : `<label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px"><input type="checkbox" id="wpAll" style="width:20px;height:20px"> 같은 줄의 월~토 모두 이 내용으로</label>`}
+    <button class="btn" style="width:100%;margin-top:12px" onclick="wpSave(${ri},${i})">저장</button>`);
+}
+function wpSave(ri, i) {
+  const v = $('wpTxt').value.trim();
+  if (ri < 0) db.settings.weekSun = v || '자율';
+  else { const rows = JSON.parse(JSON.stringify(wpRows())); if ($('wpAll') && $('wpAll').checked) rows[ri].d = rows[ri].d.map(() => v); else rows[ri].d[i] = v; db.settings.weekPlan = rows; }
+  save(); closeSheet(); renderWeekPlan(); toast('루틴을 고쳤어요');
 }
 // 날짜를 누르면: 일정마다 메모가 붙은 칸 (일정 여러 개 = 메모도 여러 개). 맨 아래 빈 칸에 적으면 ＋ 없이 저절로 새 일정
 let mpOpenDate = '';
@@ -2145,7 +2180,7 @@ function renderHome() {
     ? stars.map(([kind, p]) => personItem(kind, p, esc([({c: '고객', d: '관심', p: '가망', ceo: 'CEO'})[kind], p.next ? '다음 연락 ' + p.next + (p.nextTodo ? ' · ' + p.nextTodo : '') : (p.stage || p.status || p.interest || (p.issues || []).join(', '))].filter(Boolean).join(' · ')), starBtn(kind, p))).join('')
     : '<li class="empty">고객 목록에서 ☆를 누르면 여기에 모입니다.</li>';
 
-  renderHomeGoals();
+  renderHomeGoals(); renderWeekPlan();
   renderRoutines();
   renderBdayCard();
   renderMonthly();
