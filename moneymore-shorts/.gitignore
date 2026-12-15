@@ -1,0 +1,12 @@
+# 제작물(대용량 미디어)은 저장소에 올리지 않음
+projects/**/*.mp4
+projects/**/*.mov
+projects/**/*.webm
+projects/**/*.wav
+projects/**/*.mp3
+projects/**/*.m4a
+projects/**/*.jpg
+projects/**/*.jpeg
+projects/**/*.png
+projects/**/*.webp
+projects/**/*.gif
