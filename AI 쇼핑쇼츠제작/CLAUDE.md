@@ -11,3 +11,9 @@
 - Typecast 키는 환경변수 `TYPECAST_API_KEY`에서만 읽는다. 키 값을 화면에 출력하거나 파일에 적지 않는다.
 - ffmpeg가 없으면 `winget install Gyan.FFmpeg`로 설치를 안내한다.
 - Higgsfield 도구가 보이지 않으면, claude.ai 설정의 커넥터에서 Higgsfield를 연결하라고 안내하고 멈춘다.
+
+## 기본 목소리 (사용자 확정)
+
+- Typecast 기본 Voice: **Jinseo** (Female | Young Adult). 사용자가 직접 들어 보고 고른 목소리다.
+- 마스터 프롬프트 §29의 'Voice 후보 3개 비교' 단계는 건너뛰고 Jinseo로 바로 생성한다. Voice ID는 Typecast API의 목소리 목록에서 이름 Jinseo로 찾는다.
+- 사용자가 다른 목소리를 원할 때만 바꾼다.
