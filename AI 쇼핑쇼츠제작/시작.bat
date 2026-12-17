@@ -19,30 +19,5 @@ if errorlevel 1 (
   exit /b
 )
 
-if "%TYPECAST_API_KEY%"=="" (
-  echo [3/3] Typecast API 키가 없습니다. 이 PC에만 저장됩니다.
-  set /p TKEY=Typecast API 키를 붙여넣고 Enter: 
-  call setx TYPECAST_API_KEY "%%TKEY%%" >nul
-  call set "TYPECAST_API_KEY=%%TKEY%%"
-  set "TKEY="
-  cls
-)
-
-echo.
-echo ==================================================
-echo  핸드폰 연동 모드로 켭니다.
-echo  핸드폰 Claude 앱 - Code 에서 이 PC를 골라
-echo  쿠팡 제품 링크를 보내면 제작이 시작됩니다.
-echo  작업하는 동안 이 창을 닫지 말고 PC를 켜 두세요.
-echo ==================================================
-echo.
-claude remote-control
-if errorlevel 1 (
-  echo.
-  echo 처음 한 번은 로그인이 필요합니다. 브라우저에서 claude.ai 로 로그인한 뒤
-  echo 이 창에 /exit 를 입력하면 핸드폰 연동 모드로 다시 켜집니다.
-  echo.
-  claude
-  claude remote-control
-)
-pause
+start "" powershell -NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden -File "%~dp0쇼츠만들기.ps1"
+exit /b

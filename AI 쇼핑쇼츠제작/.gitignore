@@ -10,3 +10,6 @@ projects/**/*.jpeg
 projects/**/*.png
 projects/**/*.webp
 projects/**/*.gif
+
+# 시작 창이 만드는 요청 파일
+요청.txt
