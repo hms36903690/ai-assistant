@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>온결 스튜디오 PRO</title>
+<!-- 단독 앱: 이 폴더(studio/) 밖의 파일·저장공간을 쓰지 않습니다.
+     저장은 전용 IndexedDB 'ongyeol-studio-pro' 하나만 사용합니다 (localStorage·영업비서 앱 데이터와 완전 분리). -->
+<style>
+:root{--paper:#FFFEFC;--ink:#292820;--accent:#5d6657;--line:#e7e4dc;--muted:#77756e}
+*{box-sizing:border-box}body{margin:0;background:#f4f3ef;color:var(--ink);font-family:Arial,"Noto Sans KR",sans-serif}
+header{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font:23px Georgia,serif;letter-spacing:.1em}.tag{font-size:11px;color:var(--muted);margin-top:3px}.toolbar{display:flex;gap:6px;flex-wrap:wrap}
+button{border:1px solid #d8d5cd;background:#fff;border-radius:8px;padding:9px 11px;font-size:12px;cursor:pointer;color:inherit}button.primary{background:var(--accent);border-color:var(--accent);color:white}button:disabled{opacity:.4;cursor:not-allowed}
+main{max-width:1500px;margin:16px auto;padding:0 12px;display:grid;grid-template-columns:285px minmax(300px,1fr) 285px;gap:12px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;height:max-content}.panel h2{font-size:14px;margin:0 0 10px}.section{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}.section:first-of-type{border:0;margin:0;padding:0}
+label{display:block;font-size:11px;color:#5f5d56;margin:8px 0 4px}input,select,textarea{width:100%;padding:8px;border:1px solid #dedbd4;border-radius:7px;font:12px Arial,"Noto Sans KR",sans-serif;background:white;color:#292820}input[type=color]{height:34px;padding:2px}input[type=range]{padding:0}input[type=file]{font-size:11px}
+.row{display:flex;gap:6px}.row>*{flex:1;min-width:0}.small{font-size:10px;color:var(--muted);line-height:1.5}.swatches{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}.swatches button{padding:6px 8px;font-size:10px}
+.stage{background:#e9e8e3;border:1px solid #dedbd4;border-radius:12px;padding:14px;min-height:650px;display:flex;align-items:center;flex-direction:column;gap:10px}.stagebar{width:100%;display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;font-size:11px;color:#666}
+.sheet{position:relative;width:min(100%,780px);min-height:540px;aspect-ratio:1.414/1;background:var(--paper);box-shadow:0 7px 24px #0002;overflow:hidden;touch-action:pan-y}
+.sheet.book,.sheet.poster{width:min(100%,520px);aspect-ratio:1/1.414;min-height:600px}.sheet.card{width:min(100%,650px);aspect-ratio:1.75/1;min-height:350px}
+.sheet.trifold,.sheet.accordion{min-height:430px}
+.sheet .fold{position:absolute;top:0;bottom:0;border-left:1px dashed #aaa;pointer-events:none;z-index:5;opacity:.5}
+.sheet .fold.f1{left:33.333%}.sheet .fold.f2{left:66.666%}
+.obj{position:absolute;cursor:move;user-select:none;touch-action:none;outline:1px dashed transparent;padding:2px;min-width:24px}.obj.selected{outline:1px dashed #6c7866}.obj img{display:block;pointer-events:none}.obj.text{white-space:pre-wrap;line-height:1.45;overflow:hidden}
+.pages{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.pagechip{padding:6px 9px;font-size:11px}.pagechip.active{background:#e5e9e1;border-color:#899481}
+#thumbs{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}.thumb{width:55px;height:55px;object-fit:cover;border:2px solid #ddd;border-radius:5px;cursor:pointer}.thumb.on{border-color:var(--accent)}
+.notice{background:#f6f5f0;border-radius:8px;padding:9px;font-size:10px;line-height:1.5;color:#666;margin-top:9px}
+#printArea{display:none}#printArea .sheet{container-type:inline-size}
+footer{max-width:1500px;margin:0 auto 25px;padding:0 14px;color:#777;font-size:10px;line-height:1.6}
+@media(max-width:1050px){main{grid-template-columns:250px 1fr}.right{grid-column:1/-1}}
+@media(max-width:700px){header{position:static}main{display:flex;flex-direction:column}.stage{order:-1;min-height:430px;padding:8px}.sheet{min-height:350px}.sheet.book,.sheet.poster{min-height:490px}.panel{width:100%}}
+@page{size:auto;margin:8mm}
+@media print{body{background:white}header,main,footer{display:none!important}#printArea{display:block}#printArea .sheet{width:100%!important;max-width:none!important;min-height:0!important;box-shadow:none;break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}#printArea .sheet:last-child{break-after:auto}.obj{outline:0!important}.fold{display:none}}
+</style></head>
+<body>
+<header><div><div class="brand">ONGYEOL STUDIO PRO</div><div class="tag">전시 리플릿 · 작품집 · 초대장 · 포스터 · 명함 디자인 스튜디오</div></div>
+<div class="toolbar"><button onclick="saveLocal()">작업 저장</button><button onclick="loadLocal()">불러오기</button><button onclick="downloadProject()">프로젝트 백업</button><button class="primary" onclick="printAll()">인쇄 / PDF</button></div></header>
+<main>
+<section class="panel left">
+<h2>① 문서와 디자인</h2>
+<div class="section"><label>제작 형식</label><select id="format" onchange="changeFormat()">
+<option value="trifold">A4 접이식 3단 리플릿</option><option value="a5">A5 노트형 작품집</option><option value="a4">A4 노트형 작품집</option><option value="accordion">병풍형 리플릿</option><option value="poster">전시 포스터</option><option value="invite">전시 초대장</option><option value="card">작가 명함</option></select>
+<label>디자인 분위기</label><select id="mood" onchange="suggestDesign()"><option value="classic">전통·단아함</option><option value="minimal">여백 중심 미니멀</option><option value="gallery">현대 갤러리</option><option value="ink">수묵·동양미</option></select>
+<label>바탕색</label><div class="row"><input id="bg" type="color" value="#FFFEFC" oninput="render()"><input id="hex" value="#FFFEFC" maxlength="7" onchange="hexChange()"></div>
+<div class="swatches"><button onclick="setBg('#FFFEFC')">웜화이트</button><button onclick="setBg('#FFFFFF')">순백</button><button onclick="setBg('#FFFEF9')">연아이보리</button><button onclick="setBg('#F8F7F3')">밝은 미색</button><button onclick="setBg('#F5F7F4')">연한 회백</button></div>
+<label>글자 색상</label><input id="ink" type="color" value="#292820" oninput="render()">
+<label>글꼴</label><select id="font" onchange="render()"><option value="serif">명조·고전</option><option value="sans">고딕·현대</option><option value="cursive">붓글씨 느낌</option></select>
+<button class="primary" style="width:100%;margin-top:8px" onclick="suggestDesign()">디자인 추천 적용</button>
+<div class="small">선택한 분위기에 맞춘 규칙 기반 추천입니다. 생성형 AI 사진 분석·배경 제거는 외부 AI 서비스 연결이 필요합니다.</div></div>
+<div class="section"><h2>② 전시 정보</h2>
+<label>전시 제목</label><input id="title" value="Capturing the Whole Year in the Brush">
+<label>작가명</label><input id="artist" value="작가 이름">
+<label>전시 소개</label><textarea id="intro" rows="3">한 해의 시간과 마음을 붓끝에 담았습니다. 작품 하나하나에 깃든 여운을 함께 나눕니다.</textarea>
+<label>장소</label><input id="venue" value="돌담갤러리">
+<label>전시 기간</label><input id="dates" value="2026년 12월 23일 – 31일">
+<label>주소·연락처</label><input id="contact" placeholder="주소와 연락처">
+<button style="width:100%;margin-top:7px" onclick="refreshInfo()">전시 정보로 현재 페이지 다시 구성</button>
+<div class="small">현재 페이지의 기본 문구를 위 정보로 새로 채웁니다. (사진은 유지)</div>
+<label>QR코드 연결 주소</label><input id="qrurl" placeholder="https://...">
+<button style="width:100%;margin-top:7px" onclick="makeQR()">QR코드 만들어 넣기</button>
+</div>
+<div class="section"><h2>③ 페이지 관리</h2><div class="row"><button onclick="addPage()">추가</button><button onclick="duplicatePage()">복제</button><button onclick="deletePage()">삭제</button></div><div id="pages" class="pages" style="margin-top:8px"></div><div class="small">책자 형식은 페이지를 추가해 여러 작품을 구성할 수 있습니다. 인쇄 시 모든 페이지가 함께 출력됩니다.</div></div>
+</section>
+<section class="stage"><div class="stagebar"><b id="formatLabel">A4 가로 · 3단 접지</b><span>요소를 선택한 뒤 드래그하여 이동하세요</span></div>
+<div id="canvas" class="sheet trifold" aria-label="디자인 미리보기"></div><div id="pages2" class="pages"></div>
+<div class="small">요소를 마우스/손가락으로 끌어 이동할 수 있습니다. 선택한 요소는 오른쪽 편집 패널에서 크기·색상·글자를 바꿉니다.</div></section>
+<section class="panel right">
+<h2>④ 작품 사진과 요소</h2>
+<label>작품 사진 여러 장 업로드</label><input type="file" id="files" accept="image/*" multiple onchange="uploadImages(event)">
+<div id="thumbs"></div>
+<div class="row" style="margin-top:6px"><button onclick="insertImage()">선택 사진 배치</button><button onclick="addText()">텍스트 추가</button></div>
+<label>사진 배치 방식</label><select id="imageFit" onchange="fitSelected()"><option value="contain">전체 보이기</option><option value="cover">틀에 맞춰 채우기</option></select>
+<label>선택 요소 크기</label><input type="range" id="objSize" min="5" max="100" value="45" oninput="resizeSelected()">
+<label>글자 크기</label><input type="range" id="fontSize" min="8" max="72" value="16" oninput="fontSizeSelected()">
+<label>선택 요소 회전</label><input type="range" id="rotation" min="-180" max="180" value="0" oninput="rotateSelected()">
+<label>선택 요소 투명도</label><input type="range" id="opacity" min="10" max="100" value="100" oninput="opacitySelected()">
+<label>선택한 요소의 문구</label><textarea id="editText" rows="3" placeholder="텍스트 요소를 선택하면 편집할 수 있습니다." oninput="editSelectedText()"></textarea>
+<div class="row"><button onclick="bringFront()">맨 앞으로</button><button onclick="removeSelected()">선택 삭제</button></div>
+<div class="section"><h2>⑤ 사진 보정</h2>
+<label>밝기</label><input id="brightness" type="range" min="50" max="150" value="100" oninput="filterSelected()">
+<label>대비</label><input id="contrast" type="range" min="50" max="160" value="100" oninput="filterSelected()">
+<label>채도</label><input id="saturate" type="range" min="0" max="180" value="100" oninput="filterSelected()">
+<div class="small">기본 밝기·대비·채도 보정입니다. 배경 자동 분리·제거는 AI 연결이 필요합니다.</div></div>
+<div class="section"><h2>⑥ 인쇄 설정</h2>
+<div class="notice">PDF 저장 시 브라우저 인쇄 창에서 'PDF로 저장'을 선택하고 '배경 그래픽'을 켜세요. 실제 인쇄 전에는 인쇄소에 도련·재단·접지 사양을 확인하세요. 가장자리 5mm 이내에는 중요한 글자를 두지 않는 것이 안전합니다.</div>
+<button class="primary" style="width:100%;margin-top:9px" onclick="printAll()">인쇄용 PDF 저장 (전체 페이지)</button>
+</div>
+<div class="section"><h2>⑦ 프로젝트 관리</h2><button style="width:100%" onclick="saveLocal()">이 기기에 저장</button><button style="width:100%;margin-top:6px" onclick="downloadProject()">프로젝트 파일 백업</button><label>백업 파일 불러오기</label><input type="file" accept=".json,application/json" onchange="importProject(event)">
+<button style="width:100%;margin-top:9px" onclick="wipeStudio()">스튜디오 저장 데이터 모두 지우기</button>
+<div class="small" id="storageInfo">저장 위치: 이 스튜디오 전용 저장공간 (다른 앱과 분리)</div></div>
+</section>
+</main>
+<div id="printArea"></div>
+<footer>온결 스튜디오 PRO · 단독 앱 — 사진과 프로젝트는 이 스튜디오 전용 저장공간(IndexedDB)에만 저장되며, 같은 사이트의 다른 앱 데이터와 섞이지 않습니다. 기기를 바꾸거나 브라우저 데이터를 지우면 사라지므로 '프로젝트 파일 백업'을 함께 사용하세요.</footer>
+<script src="qrcode.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let imgs=[],pages=[],page=0,selected=null,uid=0,selectedImage=0;
+const formats={trifold:['A4 가로 · 3단 접지','trifold'],accordion:['병풍형 · 3면','accordion'],a5:['A5 세로 작품집','book'],a4:['A4 세로 작품집','book'],poster:['A4 세로 포스터','poster'],invite:['가로형 초대장','invite'],card:['작가 명함','card']};
+
+/* ───── 전용 저장공간 (IndexedDB 'ongyeol-studio-pro') ─────
+   localStorage는 쓰지 않습니다. 같은 사이트의 다른 앱과 키·용량을 공유하지 않도록 분리. */
+const STORE={db:'ongyeol-studio-pro',os:'projects',key:'current'};
+let dbp=null;
+function idb(){return dbp||(dbp=new Promise((ok,no)=>{const r=indexedDB.open(STORE.db,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE.os);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))}
+async function idbDo(mode,fn){const db=await idb();return new Promise((ok,no)=>{const t=db.transaction(STORE.os,mode),s=t.objectStore(STORE.os),r=fn(s);t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>no(t.error)})}
+const idbGet=k=>idbDo('readonly',s=>s.get(k));
+const idbPut=(k,v)=>idbDo('readwrite',s=>s.put(v,k));
+const idbClear=()=>idbDo('readwrite',s=>s.clear());
+
+function el(type,content,x,y,w,h,extra={}){return {id:++uid,type,content,x,y,w,h,...extra}}
+function isFold(){let f=$('format').value;return f==='trifold'||f==='accordion'}
+function defaultElements(){let title=$('title').value,artist=$('artist').value,venue=$('venue').value,dates=$('dates').value,intro=$('intro').value,contact=$('contact').value,f=$('format').value;
+if(isFold())return [el('text','전시 안내\n'+dates+'\n'+venue+(contact?'\n'+contact:''),4,30,26,40,{fontSize:14,align:'center',auto:1}),el('text',artist+'\n\n'+intro,37,25,26,50,{fontSize:13,align:'center',auto:1}),el('text',title+'\n\n'+artist+'\n'+dates+'\n'+venue,70,24,26,52,{fontSize:19,align:'center',auto:1})];
+if(f==='card')return [el('text',artist,10,22,80,22,{fontSize:24,align:'center',auto:1}),el('text',[contact,venue].filter(Boolean).join('\n'),10,58,80,25,{fontSize:12,align:'center',auto:1})];
+return [el('text',title,12,12,76,20,{fontSize:25,align:'center',auto:1}),el('text',intro,15,62,70,14,{fontSize:12,align:'center',auto:1}),el('text',artist+'\n'+dates+'\n'+venue+(contact?'\n'+contact:''),15,78,70,18,{fontSize:13,align:'center',auto:1})]}
+function current(){return pages[page]}
+function changeFormat(keep){let f=$('format').value;$('formatLabel').textContent=formats[f][0];if(!keep){pages=[{elements:defaultElements()}];page=0;selected=null}render()}
+function refreshInfo(){current().elements=current().elements.filter(o=>!o.auto).concat(defaultElements());selected=null;render()}
+function setBg(v){$('bg').value=v;$('hex').value=v.toUpperCase();render()}
+function hexChange(){let v=$('hex').value.trim();if(/^#[0-9a-f]{6}$/i.test(v))setBg(v);else alert('색상 코드는 #RRGGBB 형식으로 입력해 주세요.')}
+function fontFamily(){let f=$('font').value;return f==='sans'?'Arial,"Noto Sans KR",sans-serif':f==='cursive'?'"Nanum Brush Script",cursive':'Georgia,"Noto Serif KR",serif'}
+
+// 한 페이지를 주어진 틀(sheet)에 그립니다. 편집 화면·인쇄 공용.
+function drawPage(c,p,editable){c.innerHTML='';c.className='sheet '+formats[$('format').value][1];c.style.background=$('bg').value;c.style.color=$('ink').value;c.style.fontFamily=fontFamily();
+p.elements.forEach(o=>{let d=document.createElement('div');d.className='obj '+(o.type==='text'?'text':'image')+(editable&&selected===o.id?' selected':'');d.dataset.id=o.id;d.style.left=o.x+'%';d.style.top=o.y+'%';d.style.width=o.w+'%';d.style.height=o.h+'%';d.style.transform='rotate('+(o.rotation||0)+'deg)';d.style.opacity=(o.opacity??100)/100;
+if(o.type==='text'){d.textContent=o.content;d.style.fontSize=(o.fontSize||16)+'px';d.style.textAlign=o.align||'left';if(o.color)d.style.color=o.color}
+else{let im=document.createElement('img');im.src=o.content;im.alt='';im.style.width='100%';im.style.height='100%';im.style.objectFit=o.fit||'contain';if(o.qr)im.style.imageRendering='pixelated';im.style.filter=`brightness(${o.brightness||100}%) contrast(${o.contrast||100}%) saturate(${o.saturate||100}%)`;d.appendChild(im)}
+if(editable)d.addEventListener('pointerdown',startDrag);c.appendChild(d)});
+if(isFold())['f1','f2'].forEach(cl=>{let l=document.createElement('div');l.className='fold '+cl;c.appendChild(l)})}
+
+function render(){$('hex').value=$('bg').value.toUpperCase();drawPage($('canvas'),current(),true);updatePages();
+let o=chosen();if(o){$('editText').value=o.type==='text'?o.content:'';$('objSize').value=o.w;$('fontSize').value=o.fontSize||16;$('rotation').value=o.rotation||0;$('opacity').value=o.opacity??100;$('brightness').value=o.brightness||100;$('contrast').value=o.contrast||100;$('saturate').value=o.saturate||100;if(o.type==='image')$('imageFit').value=o.fit||'contain'}else $('editText').value=''}
+function select(id){selected=id;render()}
+function startDrag(e){let t=e.currentTarget,id=+t.dataset.id,o=current().elements.find(x=>x.id===id);if(!o)return;
+if(selected!==id){selected=id;document.querySelectorAll('#canvas .obj.selected').forEach(n=>n.classList.remove('selected'));t.classList.add('selected');render();t=document.querySelector(`#canvas [data-id="${id}"]`)}
+let rect=$('canvas').getBoundingClientRect(),sx=e.clientX,sy=e.clientY,ox=o.x,oy=o.y;t.setPointerCapture(e.pointerId);
+function move(ev){o.x=Math.max(-o.w+5,Math.min(98,ox+(ev.clientX-sx)/rect.width*100));o.y=Math.max(-o.h+5,Math.min(98,oy+(ev.clientY-sy)/rect.height*100));t.style.left=o.x+'%';t.style.top=o.y+'%'}
+function up(){t.removeEventListener('pointermove',move);t.removeEventListener('pointerup',up);t.removeEventListener('pointercancel',up)}
+t.addEventListener('pointermove',move);t.addEventListener('pointerup',up);t.addEventListener('pointercancel',up);e.preventDefault();e.stopPropagation()}
+
+function uploadImages(ev){let files=[...ev.target.files];ev.target.value='';files.forEach(file=>{let r=new FileReader();r.onload=()=>{imgs.push({name:file.name,data:r.result});selectedImage=imgs.length-1;updateThumbs()};r.readAsDataURL(file)})}
+function updateThumbs(){$('thumbs').innerHTML='';imgs.forEach((im,i)=>{let x=document.createElement('img');x.src=im.data;x.className='thumb'+(i===selectedImage?' on':'');x.title=im.name;x.onclick=()=>{selectedImage=i;updateThumbs();toast(im.name+' 선택됨')};$('thumbs').appendChild(x)})}
+function insertImage(){if(!imgs.length){alert('먼저 작품 사진을 업로드하세요.');return}let im=imgs[selectedImage]||imgs[0];current().elements.push(el('image',im.data,25,25,45,45,{fit:$('imageFit').value}));selected=current().elements.at(-1).id;render()}
+function addText(){let t=prompt('추가할 문구를 입력하세요.','작품 제목');if(t){current().elements.push(el('text',t,25,40,50,12,{fontSize:18,align:'center'}));selected=current().elements.at(-1).id;render()}}
+function chosen(){return selected===null?null:current().elements.find(x=>x.id===selected)}
+function resizeSelected(){let o=chosen();if(o){let r=o.h/o.w||1;o.w=+$('objSize').value;if(o.type==='image')o.h=o.w*r;render()}}
+function fontSizeSelected(){let o=chosen();if(o&&o.type==='text'){o.fontSize=+$('fontSize').value;render()}}
+function fitSelected(){let o=chosen();if(o&&o.type==='image'){o.fit=$('imageFit').value;render()}}
+function rotateSelected(){let o=chosen();if(o){o.rotation=+$('rotation').value;render()}}
+function opacitySelected(){let o=chosen();if(o){o.opacity=+$('opacity').value;render()}}
+function editSelectedText(){let o=chosen();if(o&&o.type==='text'){o.content=$('editText').value;o.auto=0;let d=document.querySelector(`#canvas [data-id="${o.id}"]`);if(d)d.textContent=o.content}}
+function filterSelected(){let o=chosen();if(o&&o.type==='image'){o.brightness=+$('brightness').value;o.contrast=+$('contrast').value;o.saturate=+$('saturate').value;render()}}
+function removeSelected(){if(selected===null)return;current().elements=current().elements.filter(o=>o.id!==selected);selected=null;render()}
+function bringFront(){let o=chosen();if(o){current().elements=current().elements.filter(x=>x.id!==o.id);current().elements.push(o);render()}}
+function addPage(){pages.splice(page+1,0,{elements:[]});page++;selected=null;render()}
+function duplicatePage(){let cp=JSON.parse(JSON.stringify(current()));cp.elements.forEach(o=>o.id=++uid);pages.splice(page+1,0,cp);page++;selected=null;render()}
+function deletePage(){if(pages.length===1){alert('마지막 페이지는 삭제할 수 없습니다.');return}if(!confirm((page+1)+'쪽을 삭제할까요?'))return;pages.splice(page,1);page=Math.max(0,page-1);selected=null;render()}
+function updatePages(){let h='';pages.forEach((p,i)=>h+=`<button class="pagechip ${i===page?'active':''}" onclick="goPage(${i})">${i+1}쪽</button>`);$('pages').innerHTML=h;$('pages2').innerHTML=h}
+function goPage(n){page=n;selected=null;render()}
+function suggestDesign(){let m=$('mood').value,s={minimal:['#FFFEFC','#282720','sans'],classic:['#FFFEF9','#39352D','serif'],gallery:['#FFFFFF','#202020','sans'],ink:['#F8F7F3','#292820','cursive']}[m];$('ink').value=s[1];$('font').value=s[2];setBg(s[0]);toast('선택한 분위기에 어울리는 색상과 글꼴을 적용했습니다.')}
+function makeQR(){let u=$('qrurl').value.trim();if(!u){alert('먼저 QR코드로 연결할 주소를 입력하세요.');return}
+try{qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];let q=qrcode(0,'M');q.addData(u);q.make();let data=q.createDataURL(8,2),c=$('canvas').getBoundingClientRect(),w=16,h=w*c.width/c.height;
+current().elements.push(el('image',data,100-w-4,100-h-4,w,h,{fit:'contain',qr:1}));selected=current().elements.at(-1).id;render();toast('QR코드를 넣었습니다. 끌어서 위치를 옮기세요.')}catch(e){alert('QR코드를 만들 수 없습니다. 주소가 너무 길지 않은지 확인해 주세요.')}}
+
+function state(){return {app:'ongyeol-studio-pro',v:1,format:$('format').value,bg:$('bg').value,ink:$('ink').value,mood:$('mood').value,font:$('font').value,title:$('title').value,artist:$('artist').value,intro:$('intro').value,venue:$('venue').value,dates:$('dates').value,contact:$('contact').value,qrurl:$('qrurl').value,pages,imgs,page,uid}}
+function applyState(s){if(!s||!Array.isArray(s.pages)||!s.pages.length)throw new Error('bad');
+['format','bg','ink','mood','font','title','artist','intro','venue','dates','contact','qrurl'].forEach(k=>{if(typeof s[k]==='string')$(k).value=s[k]});
+pages=s.pages.map(p=>({elements:(p.elements||[]).filter(o=>o&&(o.type==='text'||(o.type==='image'&&/^data:image\//.test(o.content))))}));
+imgs=(s.imgs||[]).filter(i=>i&&/^data:image\//.test(i.data));selectedImage=0;
+uid=Math.max(s.uid||0,...pages.flatMap(p=>p.elements.map(o=>o.id||0)));page=Math.min(s.page||0,pages.length-1);selected=null;updateThumbs();changeFormat(true)}
+async function saveLocal(){try{await idbPut(STORE.key,state());toast('스튜디오 전용 저장공간에 저장했습니다.');showUsage()}catch(e){toast('저장하지 못했습니다. 프로젝트 백업을 이용하세요.')}}
+async function loadLocal(){try{let s=await idbGet(STORE.key);if(!s){toast('저장된 작업이 없습니다.');return}applyState(s);toast('작업을 불러왔습니다.')}catch(e){toast('불러오지 못했습니다.')}}
+async function wipeStudio(){if(!confirm('이 스튜디오에 저장된 작업을 모두 지울까요? (다른 앱 데이터는 영향 없음)'))return;await idbClear();toast('스튜디오 저장 데이터를 지웠습니다.');showUsage()}
+function downloadProject(){let b=new Blob([JSON.stringify(state())],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='ongyeol-studio-project.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function importProject(e){let f=e.target.files[0];e.target.value='';if(!f)return;let r=new FileReader();r.onload=()=>{try{applyState(JSON.parse(r.result));toast('프로젝트를 불러왔습니다.')}catch(err){alert('올바른 프로젝트 파일이 아닙니다.')}};r.readAsText(f)}
+function printAll(){let area=$('printArea');area.innerHTML='';selected=null;render();
+pages.forEach(p=>{let s=document.createElement('div');area.appendChild(s);drawPage(s,p,false)});
+let w=$('canvas').getBoundingClientRect().width;area.querySelectorAll('.obj.text').forEach(n=>n.style.fontSize=(parseFloat(n.style.fontSize)/w*100)+'cqw');
+window.print()}
+async function showUsage(){try{let s=await idbGet(STORE.key),kb=s?Math.round(JSON.stringify(s).length/1024):0;$('storageInfo').textContent=`저장 위치: 스튜디오 전용 저장공간 (다른 앱과 분리) · 저장된 작업 ${kb.toLocaleString()}KB`}catch(e){}}
+function toast(t){let n=document.createElement('div');n.textContent=t;n.style='position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#292a26;color:white;padding:10px 14px;border-radius:8px;font-size:12px;z-index:30';document.body.appendChild(n);setTimeout(()=>n.remove(),2200)}
+$('canvas').addEventListener('pointerdown',e=>{if(!e.target.closest('.obj')&&selected!==null){selected=null;render()}});
+window.addEventListener('afterprint',()=>{$('printArea').innerHTML=''});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+// 스튜디오 전용 서비스워커(범위: studio/) — 영업비서 앱의 서비스워커가 이 화면을 대신 처리하지 않게 함
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{});
+changeFormat();
+idbGet(STORE.key).then(s=>{if(s){applyState(s);toast('저장된 작업을 불러왔습니다.')}showUsage()}).catch(()=>{});
+</script></body></html>
