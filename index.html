@@ -4828,10 +4828,12 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   }).catch(() => {}));
 }
 // 설정의 '최신 버전으로 새로고침': 저장해 둔 화면 파일만 지우고 다시 받습니다 (고객 데이터는 그대로)
+// 이 앱의 서비스워커와 'hmsfc-' 보관함만 지웁니다. 같은 주소의 다른 앱(온결 스튜디오 등)은 건드리지 않습니다.
 async function forceUpdate() {
   try {
-    if ('serviceWorker' in navigator) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
-    if (window.caches) for (const k of await caches.keys()) await caches.delete(k);
+    const myScope = new URL('./', location.href).href;
+    if ('serviceWorker' in navigator) for (const r of await navigator.serviceWorker.getRegistrations()) if (r.scope === myScope) await r.unregister();
+    if (window.caches) for (const k of await caches.keys()) if (k.startsWith('hmsfc-')) await caches.delete(k);
   } catch (e) {}
   location.replace(location.pathname + '?v=' + Date.now() + location.hash);
 }
